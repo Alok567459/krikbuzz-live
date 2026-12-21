@@ -1,0 +1,142 @@
+# Krikbuzz Live — Security Architecture & Policy
+
+This document defines the mandatory security controls for **Krikbuzz Live** and is updated at the end of every development phase.
+
+---
+
+## 1. Security Architecture
+
+Krikbuzz Live follows a defense-in-depth architecture separating the public React client, the authenticated API & WebSocket server, the PostgreSQL database (via Prisma), and external AI providers (Gemini):
+
+```text
+[React Client (HTTPS / WSS)]
+        │
+        ▼  (CORS + Helmet + Rate Limits + Request Size Limits)
+[Backend API & WebSocket Server]
+   ├── Env Validator (fail-fast startup)
+   ├── Auth Middleware (JWT verify + DB/role check)
+   ├── Input Validation & Sanitization
+   ├── Prisma ORM (parameterized queries + transactions)
+   └── AI Service (server-side only, timeout-guarded, prompt-hardened)
+        │
+        ▼  (Restricted credentials, SSL in prod)
+[PostgreSQL Database]
+```
+
+Key principles:
+- **Zero trust on client input**: User IDs, roles, match IDs, and scoring payloads are always validated server-side.
+- **No secret leakage**: Backend secrets never cross into `frontend/` or API responses.
+- **Fail-safe defaults**: Missing configuration halts startup; AI failures never block live scoring.
+
+---
+
+## 2. Authentication and Authorization Flow
+
+- **Password Hashing**: Passwords are hashed using `bcrypt` with an appropriate cost factor. Plaintext passwords are never stored or logged.
+- **JWT Handling**:
+  - Signed with a strong `JWT_SECRET` (validated at startup).
+  - Signatures and `exp` claims are strictly verified on every protected request.
+  - User identity (`userId`, `role`) is derived exclusively from the verified JWT payload—never from request body, query params, or headers supplied by the frontend.
+- **Middleware & RBAC**:
+  - Authentication middleware attaches verified user context to `req.user` and returns `401 Unauthorized` on missing/invalid tokens.
+  - Server-side role-based authorization middleware enforces role requirements (e.g., `ADMIN`, `SCORER`, `USER`) and returns `403 Forbidden` for insufficient privileges.
+  - Admin and scoring endpoints are strictly protected.
+- **Response Hygiene**: Password hashes and sensitive internal fields are explicitly excluded from all Prisma selects and API responses.
+
+---
+
+## 3. Environment Variable Management
+
+- **Separation of Secrets**:
+  - Local secrets reside in `.env` files, which are excluded from Git via `.gitignore`.
+  - `.env.example` templates exist in `backend/` and `frontend/` with safe placeholder values only.
+  - Separate configurations are maintained for `development` and `production`.
+- **Frontend Isolation**: Only non-sensitive `VITE_*` public endpoints (`VITE_API_URL`, `VITE_WS_URL`) are exposed to React.
+- **Startup Validation**:
+  - The backend validates all required environment variables (`NODE_ENV`, `PORT`, `CLIENT_URL`, `DATABASE_URL`, `JWT_SECRET`, and conditional keys like `GEMINI_API_KEY`) on boot.
+  - If any required variable is missing or malformed, the server logs a clear configuration error (without printing secret values) and exits immediately.
+
+---
+
+## 4. API Security Measures
+
+- **Input Validation & Sanitization**: All request bodies, params, and query strings are validated against strict schemas before reaching business logic.
+- **Mass Assignment Prevention**: Only explicitly allowlisted fields are passed to Prisma `create`/`update` calls.
+- **HTTP & Error Hygiene**:
+  - Appropriate status codes (`400`, `401`, `403`, `404`, `409`, `429`, `500`) are returned consistently.
+  - Internal stack traces and database error details are suppressed in `production`.
+- **Transport & Perimeter Controls**:
+  - `CORS` configured with explicit `CLIENT_URL` origins.
+  - `Helmet` security headers enabled.
+  - Request body size limits enforced.
+  - Rate limiting applied globally and tightened on auth, chat, and AI endpoints.
+- **Idempotency & Concurrency**: Duplicate requests (e.g., duplicate scoring balls or duplicate predictions) are prevented using database unique constraints and Prisma transactions.
+
+---
+
+## 5. WebSocket Security
+
+- **Handshake & Origin Verification**:
+  - Connection parameters and `Origin` header are validated against `CLIENT_URL`.
+  - Match IDs are validated before subscribing clients to match rooms.
+  - Authenticated connections verify JWTs during handshake; unauthenticated clients cannot access protected events.
+- **Message & Resource Limits**:
+  - Incoming WebSocket payloads are schema-validated and bounded by maximum message size.
+  - Per-IP/user connection limits and message rate limits are enforced.
+- **Lifecycle & Privacy**:
+  - Heartbeat (`ping`/`pong`) detects stale connections and cleans up disconnected clients.
+  - Private user data (emails, tokens, internal IDs where unnecessary) is never broadcast.
+- **Contract Preservation**: All security controls preserve the required live ball message contract.
+
+---
+
+## 6. Database Protection
+
+- **Credentials & Access**:
+  - Database connections use `DATABASE_URL` from environment variables; production uses a restricted, least-privilege database user.
+  - The frontend has zero direct database access.
+- **Schema Integrity**:
+  - Foreign keys, `NOT NULL` constraints, and unique indexes enforce referential integrity and prevent duplicate predictions or duplicate ball scoring.
+- **Transactions**: Critical multi-step operations (scoring updates, prediction settlement) execute inside atomic Prisma transactions (`$transaction`).
+- **Logging Hygiene**: Passwords, JWTs, API keys, and full connection strings are never written to logs.
+
+---
+
+## 7. AI Security and Prompt Injection Protection
+
+- **Key Isolation**: `GEMINI_API_KEY` is used exclusively on the backend and never sent to the client.
+- **Rate Limiting & Moderation**: Server-side rate limits and content moderation are applied to user chat/prompts before storage, broadcast, or AI submission.
+- **Prompt Injection Defense**:
+  - User input is delimited and treated as untrusted data, separated from system instructions.
+  - LLM output is treated as untrusted text—never executed as SQL, shell commands, or arbitrary code.
+- **Trusted Grounding**: Match statistics fed to the AI are fetched directly from trusted Prisma database queries.
+- **Resilience**: Strict timeouts and error boundaries wrap all AI calls so provider failures or latency never delay or disrupt live scoring.
+
+---
+
+## 8. Production Deployment Security
+
+- **Transport**: Enforce `HTTPS` for all REST traffic and `WSS` for all WebSocket connections.
+- **Headers & Cookies**: Enable `Helmet` security headers; if cookies are introduced, set `HttpOnly`, `Secure`, and `SameSite` attributes.
+- **CORS & Secrets**: Restrict CORS to the production `CLIENT_URL` and use production-only secrets rotated independently from development.
+- **Least Privilege**: Verify hosting, network firewall, and database user permissions; ensure admin endpoints are never exposed to unauthenticated or non-admin users.
+
+---
+
+## 9. Known Security Limitations
+
+- *Phase 1 (Foundation)*: Application code, runtime environment validator, authentication middleware, database schema, and API/WebSocket servers are not yet implemented. These controls will be verified as each subsequent phase is built.
+
+---
+
+## 10. Phase Audit Log
+
+### Phase 1 — Documentation & Environment Configuration Foundation
+- **Scope**: `.gitignore`, `backend/.env.example`, `frontend/.env.example`, `README.md`, `docs/SECURITY.md`.
+- **Checks Performed**:
+  - Verified `.gitignore` excludes all `.env*` files (while allowing `.env.example`), `node_modules/`, build outputs, logs, certificates, and local database files.
+  - Verified `.env.example` files contain no real secrets, API keys, or credentials, and separate frontend public variables (`VITE_*`) from backend secrets.
+  - Verified every expected environment variable is documented in `README.md`.
+  - Verified `docs/SECURITY.md` covers all required security domains.
+- **Vulnerabilities Found**: None (no application code exists yet).
+- **Runtime / Automated Tests**: Not applicable in Phase 1 (documentation and template configuration only).
