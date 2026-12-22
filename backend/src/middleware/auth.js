@@ -19,7 +19,7 @@ export function authenticate({ jwtSecret }) {
 
     try {
       const payload = jwt.verify(token, jwtSecret, { algorithms: ['HS256'] });
-      if (!payload?.sub || !payload?.role) {
+      if (!payload?.sub || (payload?.role !== 'fan' && payload?.role !== 'admin')) {
         return next(new AppError('Invalid authentication token', 401));
       }
 

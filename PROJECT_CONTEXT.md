@@ -11,7 +11,8 @@
   - **Phase 0**: Security & environment policy, `.gitignore`, `.env.example` templates, and permanent `docs/` knowledge base.
   - **Phase 1**: Backend Express + Prisma + Zod + Helmet/CORS/rate-limit foundation (`GET /api/health`), React + Vite + Tailwind CSS responsive UI shell, health test, and frontend build.
   - **Phase 2**: Authentication & RBAC (`User` model, `Role` enum `fan`/`admin`, `POST /api/auth/signup`, `POST /api/auth/login`, `bcryptjs`, `jsonwebtoken`, `authenticate`/`requireRole` middleware, protected `GET /api/admin/status`, auth rate limiter, env-based admin seed script).
-- **Not Yet Implemented**: Match/Ball models, simulator, WebSockets (`ws`), predictions, fan chat, and Gemini AI integration.
+  - **Phase 3**: Full Prisma schema (`Match`, `Innings`, `Ball`, `Prediction`, `ChatMessage`), pure `scoringEngine.js`, transactional `match.service.js`, singleton endless `demo` simulator (`SIMULATOR_INTERVAL_MS=3000`), `GET /api/matches`, `GET /api/matches/:id/balls?since=<seq>`, and admin-only `POST /api/matches/:id/simulate`.
+- **Not Yet Implemented**: WebSockets (`ws`), frontend match/auth/chat/prediction UIs, predictions APIs, fan chat, and Gemini AI integration.
 
 ---
 

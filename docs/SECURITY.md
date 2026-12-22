@@ -131,6 +131,17 @@ Key principles:
 
 ## 10. Phase Audit Log
 
+### Phase 3 — Database Design, Cricket Engine & Ball Simulator
+- **Scope**: Prisma cricket models, `scoringEngine.js`, `match.service.js`, `demoSimulator.js`, `/api/matches` & `/api/matches/:id/balls` & `/api/matches/:id/simulate`.
+- **Checks Performed**:
+  - Verified `POST /api/matches/:id/simulate` is protected by `authenticate` + `requireRole('admin')` (`401` unauthenticated, `403` for `fan`).
+  - Verified `Ball` enforces `@@unique([matchId, sequenceNumber])` and `recordNextBall()` runs inside `prisma.$transaction(...)` to prevent duplicate sequences under concurrency.
+  - Verified `GET /api/matches/:id/balls?since=<seq>` validates `since` as a non-negative integer via Zod.
+  - Verified `Prediction` has `@@unique([userId, matchId, inningsNumber, overNumber, predictionType])` to prevent duplicate predictions in the upcoming Predictions phase.
+- **Vulnerabilities Found & Fixed During Phase 3 Review**:
+  - Added PostgreSQL row-level lock (`SELECT id FROM matches WHERE id = ... FOR UPDATE`) inside `recordNextBall()`'s transaction so concurrent simulator ticks and admin `POST /api/matches/:id/simulate` calls serialize cleanly without `sequenceNumber` race conditions.
+- **Runtime / Automated Tests**: `cd backend && npm test` — **24/24 passed**; live server + demo simulator smoke test passed; `cd frontend && npm run build` passed.
+
 ### Phase 2 — Authentication & Role-Based Authorization
 - **Scope**: `User` model & `Role` enum, `signup`/`login` routes, `bcryptjs` hashing, `jsonwebtoken` HS256 verification, `authenticate`/`requireRole` middleware, auth rate limiter, and `prisma/seed.js`.
 - **Checks Performed**:
@@ -140,8 +151,11 @@ Key principles:
   - Verified `authenticate()` validates HS256 signature and `exp`, ignoring any client headers like `x-user-role`.
   - Verified `createAuthRateLimiter()` restricts auth endpoints to 10 requests / 15 min per IP by default.
   - Verified `prisma/seed.js` reads admin credentials solely from environment variables and never hardcodes secrets.
-- **Vulnerabilities Found**: None in Phase 2 implementation.
-- **Runtime / Automated Tests**: `cd backend && npm test` (13/13 passed, including missing/invalid/expired JWT, fan->admin `403`, admin->admin `200`, duplicate email `409`, invalid email/weak password `400`).
+- **Vulnerabilities Found & Fixed During Phase 2 Review**:
+  - Added UTF-8 72-byte check (`Buffer.byteLength(val, 'utf8') <= 72`) in `auth.validator.js` to prevent silent `bcrypt` truncation on multi-byte passwords.
+  - Restricted JWT `role` claim in `authenticate()` to `'fan' | 'admin'`.
+  - Added `await prisma.$disconnect()` on `SIGINT`/`SIGTERM` in `server.js` for clean DB connection teardown.
+- **Runtime / Automated Tests**: `cd backend && npm test` (13/13 passed), live PostgreSQL smoke check passed, and `cd frontend && npm run build` passed.
 
 ### Phase 1 (App Foundation) — Backend & Frontend Initialization
 - **Scope**: `backend/` Express + Prisma + Zod + Helmet/CORS/rate-limit setup; `frontend/` React + Vite + Tailwind shell; `backend/.env.example`, `frontend/.env.example`, `.gitignore`.

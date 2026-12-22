@@ -1,41 +1,42 @@
 # API Documentation — Krikbuzz Live
 
-> **Status**: Documentation Template (No API endpoints implemented yet)
-> **Last Updated**: 2026-12-21
+> **Status**: Updated for Phase 3 (Health, Auth/RBAC, Matches & Balls)
+> **Last Updated**: 2026-12-22
 
 ---
 
 ## 1. Implemented Endpoints
 
-- None yet.
+### Health
+- **`GET /api/health`** (Public)
+  - Response `200 OK`: `{ "status": "ok" }`
+
+### Authentication & RBAC
+- **`POST /api/auth/signup`** (Public, rate-limited)
+  - Request: `{ "name": string, "email": string, "password": string }`
+  - Response `201 Created`: `{ "token": string, "user": { id, name, email, role: "fan", createdAt, updatedAt } }`
+- **`POST /api/auth/login`** (Public, rate-limited)
+  - Request: `{ "email": string, "password": string }`
+  - Response `200 OK`: `{ "token": string, "user": { ... } }`
+- **`GET /api/admin/status`** (`Bearer JWT` + `admin` role)
+  - Response `200 OK`: `{ "status": "ok", "role": "admin" }`
+
+### Matches & Ball-by-Ball Scoring
+- **`GET /api/matches`** (Public)
+  - Response `200 OK`: `{ "matches": [ ... ] }` (each match includes `innings` ordered by `inningsNumber` ascending).
+- **`GET /api/matches/:id/balls?since=<seq>`** (Public)
+  - Query: `since` (optional non-negative integer, defaults to `0`).
+  - Response `200 OK`: `{ "balls": [ ... ] }` — every ball for `:id` with `sequenceNumber > since`, ordered ascending.
+  - Errors: `404 Not Found` if match `:id` does not exist; `400 Validation Error` if `since` is invalid.
+- **`POST /api/matches/:id/simulate`** (`Bearer JWT` + `admin` role)
+  - Optional body: `{ runsScored?, extraRuns?, extraType?, isWicket?, wicketType?, commentary? }`
+  - Response `201 Created`: `{ "ball": { ... }, "innings": { ... }, "match": { ... } }`
+  - Errors: `401` (missing/invalid JWT), `403` (`fan` role), `404` (match not found), `409` (non-demo match already completed).
 
 ---
 
-## 2. Planned API Conventions
+## 2. Planned Endpoints (Upcoming Phases)
 
-- **Base URL**: Configured via `VITE_API_URL` (e.g., `http://localhost:4000/api` in development).
-- **Content Type**: `application/json` with enforced request body size limits.
-- **Authentication**: `Authorization: Bearer <JWT>` for protected endpoints.
-- **Security Controls**:
-  - Strict input validation and sanitization.
-  - Mass assignment prevention (explicit field allowlists).
-  - Rate limiting on global, auth, chat, and AI endpoints.
-  - Consistent HTTP status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `429`, `500`).
-  - No internal stack traces exposed in `production`.
-
----
-
-## 3. Planned Endpoint Groups (Pending Problem Statement)
-
-- **Health**: Server & dependency health check.
-- **Auth**: Register, login, current user profile.
-- **Matches**: List matches, match details, live scorecard.
-- **Scoring (Protected / Admin or Scorer)**: Record ball events, update match state.
-- **Predictions**: Submit predictions, view user/match predictions.
-- **Chat & AI**: Moderated chat history, AI match insights/commentary.
-
----
-
-## 4. Pending Decisions
-
-- Exact route paths, request/response payloads, and status codes from the original Krikbuzz Live problem statement.
+- WebSocket live ball & chat streaming (`ws`)
+- Fan predictions submission & leaderboard
+- Moderated fan chat & AI match insights

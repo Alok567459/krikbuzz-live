@@ -7,6 +7,7 @@ import { authenticate, requireRole } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { createAuthRoutes } from './routes/auth.routes.js';
 import healthRoutes from './routes/health.routes.js';
+import { createMatchRoutes } from './routes/match.routes.js';
 
 /**
  * Creates and configures the Express application.
@@ -16,6 +17,7 @@ import healthRoutes from './routes/health.routes.js';
  *   jwtExpiresIn?: string,
  *   nodeEnv?: string,
  *   userRepo?: object,
+ *   matchService?: object,
  *   authRateLimitMax?: number,
  * }} config
  */
@@ -65,6 +67,16 @@ export function createApp(config) {
       jwtSecret: config.jwtSecret,
       jwtExpiresIn: config.jwtExpiresIn ?? '24h',
       authRateLimitMax: config.authRateLimitMax ?? 10,
+    })
+  );
+
+  // Match & Ball routes
+  app.use(
+    '/api/matches',
+    createMatchRoutes({
+      authMiddleware,
+      requireAdmin: requireRole('admin'),
+      matchService: config.matchService,
     })
   );
 

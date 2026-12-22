@@ -16,12 +16,21 @@
 
 ## 2. Test Execution Log
 
-### Phase 2 — 2026-12-22
-- **Backend**: `cd backend && npm test` (`vitest run`) — **13/13 tests passed** across 2 test files:
+### Phase 3 — 2026-12-22
+- **Backend Unit & PostgreSQL Integration**: `cd backend && npm test` (`vitest run`) — **24/24 tests passed** across 4 test files:
   - `tests/health.test.js` (2/2 passed)
-  - `tests/auth.test.js` (11/11 passed: signup default fan role & ignores client role, duplicate email 409, invalid email 400, weak password 400, login with normalized email, generic 401 for wrong password & unknown email, missing JWT 401, invalid JWT 401, expired JWT 401, fan accessing admin endpoint 403, admin accessing admin endpoint 200).
-- **Prisma**: `cd backend && npx prisma generate` — Prisma Client (`v6.19.3`) regenerated cleanly with `User` and `Role`.
-- **Note**: Auth tests use an in-memory repository stub injected into `createApp({ userRepo })` because no live PostgreSQL server credentials are configured yet.
+  - `tests/auth.test.js` (11/11 passed)
+  - `tests/scoringEngine.test.js` (6/6 passed: legal/illegal deliveries, `"5.3"` overs format, run rate, ball positioning, full innings score with extras/boundaries/wickets, innings completion)
+  - `tests/matches.test.js` (5/5 passed against live `krikbuzz` PostgreSQL: ball persistence & cross-innings sequence ordering, `GET /api/matches` & `GET /api/matches/:id/balls?since=<seq>`, admin-only `POST /api/matches/:id/simulate`, endless demo match cycles, singleton simulator ticks).
+- **Live Server + Simulator Smoke Test**: Booted `src/server.js`, confirmed `Demo ball simulator started (interval: 3000ms)`, verified `GET /api/health` (`{ status: 'ok' }`), `GET /api/matches` (`demo` present), and `GET /api/matches/demo/balls?since=0` (`sequenceNumber: 1` persisted).
+- **Frontend Build**: `cd frontend && npm run build` — Passed (`36 modules transformed`).
+- **Prisma**: `20261222150000_cricket_models` applied and Prisma Client (`v6.19.3`) regenerated.
+
+### Phase 2 — 2026-12-22
+- **Backend Unit/Integration**: `cd backend && npm test` (`vitest run`) — **13/13 tests passed** across 2 test files (`tests/health.test.js` 2/2, `tests/auth.test.js` 11/11).
+- **Live PostgreSQL Smoke Test**: Verified `GET /api/health` (`200`), `POST /api/auth/signup` (`201`), `POST /api/auth/login` (`200`), `GET /api/admin/status` as `fan` (`403`), and `passwordHash` exclusion (`false`) against live `krikbuzz` PostgreSQL, then cleaned up the test record.
+- **Frontend Build**: `cd frontend && npm run build` — Passed (`36 modules transformed`).
+- **Prisma**: `cd backend && npx prisma generate` — Prisma Client (`v6.19.3`) regenerated cleanly.
 
 ### Phase 1 — 2026-12-22
 - **Backend**: `cd backend && npm test` (`vitest run`) — 2/2 tests passed (`tests/health.test.js`).

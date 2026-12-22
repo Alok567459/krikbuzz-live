@@ -37,9 +37,20 @@
 - [x] Never return `passwordHash` in API responses
 - [x] Comprehensive tests (`backend/tests/auth.test.js`, 11/11 passed)
 - [x] Prisma migration (`20261222000000_init_auth`) applied to PostgreSQL (`krikbuzz`) via `prisma migrate deploy`
+- [x] Phase 2 security & code review completed (UTF-8 72-byte bcrypt check, JWT role allowlist, graceful Prisma disconnect, live DB smoke test)
+
+## Phase 3 — Database Design, Cricket Engine & Ball Simulator
+- [x] Prisma models (`Match`, `Innings`, `Ball`, `User`, `Prediction`, `ChatMessage`) with foreign keys, unique constraints, and indexes
+- [x] PostgreSQL migration `20261222150000_cricket_models` applied via `prisma migrate deploy`
+- [x] `Ball` unique constraint `(matchId, sequenceNumber)` and strictly increasing `sequenceNumber` across innings
+- [x] Reusable cricket scoring engine (`backend/src/services/scoringEngine.js`) handling legal/illegal deliveries (`wide`, `no_ball`, `bye`, `leg_bye`), `"X.Y"` overs format, run rate, extras, fours, sixes, and wickets
+- [x] Singleton demo simulator (`backend/src/simulator/demoSimulator.js`) auto-starting on backend boot (`SIMULATOR_INTERVAL_MS`, default 3000ms), running indefinitely with innings transitions
+- [x] `GET /api/matches` and `GET /api/matches/:id/balls?since=<seq>` returning `{ "balls": [...] }` in ascending order
+- [x] Admin-only `POST /api/matches/:id/simulate` (`authenticate` + `requireRole('admin')`)
+- [x] Unit & integration tests (`scoringEngine.test.js` 6/6, `matches.test.js` 5/5 against live PostgreSQL)
+- [x] Phase 3 review & hardening completed (`SELECT ... FOR UPDATE` row lock on `matches` in `recordNextBall`, live server + demo simulator smoke test verified)
 
 ## Upcoming Phases (Not Yet Implemented)
-- [ ] Phase 3: Cricket match & ball-by-ball scoring + simulator
 - [ ] Phase 4: Native WebSocket (`ws`) broadcasting & reconnection replay
 - [ ] Phase 5: Fan predictions & moderated chat
 - [ ] Phase 6: Grounded Gemini AI integration

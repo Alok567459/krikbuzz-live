@@ -4,6 +4,30 @@ Chronological record of every development phase, architectural decision, change,
 
 ---
 
+## 2026-12-22 — Phase 3: Database Design, Cricket Engine & Ball Simulator
+
+### Phase & Goal
+- Implement the full cricket database schema, pure cricket scoring engine, singleton endless `demo` ball simulator, and match/ball REST APIs (independent of WebSocket layer).
+
+### Changes Made
+- **Database (`backend/prisma/`)**:
+  - Updated `schema.prisma` with `Match`, `Innings`, `Ball`, `Prediction`, `ChatMessage` models and `MatchStatus`, `ExtraType`, `PredictionStatus` enums.
+  - Applied migration `20261222150000_cricket_models` to PostgreSQL (`krikbuzz`) and regenerated Prisma Client.
+- **Config**: Added `SIMULATOR_INTERVAL_MS` (default `3000`) to `src/config/env.js` and `backend/.env.example`.
+- **New Backend Modules**:
+  - `src/services/scoringEngine.js` — Pure cricket rules (`isLegalDelivery`, `formatOvers`, `calculateRunRate`, `computeNextBallPosition`, `calculateInningsScore`, `isInningsComplete`, `generateRealisticOutcome`).
+  - `src/services/match.service.js` — Transactional `recordNextBall`, `ensureDemoMatch`, `listMatches`, `getBallsSince`, `simulateStep`.
+  - `src/simulator/demoSimulator.js` — Singleton `startDemoSimulator`, `stopDemoSimulator`, `isDemoSimulatorRunning`.
+  - `src/validators/match.validator.js`, `src/controllers/match.controller.js`, `src/routes/match.routes.js`.
+- **Updated**: `src/app.js` (mounted `/api/matches`) and `src/server.js` (auto-starts/stops demo simulator).
+- **Tests**: Added `tests/scoringEngine.test.js` (6 tests) and `tests/matches.test.js` (5 live PostgreSQL tests).
+
+### Tests Performed
+- `cd backend && npx prisma migrate deploy && npx prisma generate` — Passed.
+- `cd backend && npm test` — **24/24 passed** (`health.test.js` 2, `auth.test.js` 11, `scoringEngine.test.js` 6, `matches.test.js` 5).
+
+---
+
 ## 2026-12-22 — Phase 2: Authentication & Role-Based Authorization
 
 ### Phase & Goal
