@@ -10,7 +10,8 @@
 - **Completed Phases**:
   - **Phase 0**: Security & environment policy, `.gitignore`, `.env.example` templates, and permanent `docs/` knowledge base.
   - **Phase 1**: Backend Express + Prisma + Zod + Helmet/CORS/rate-limit foundation (`GET /api/health`), React + Vite + Tailwind CSS responsive UI shell, health test, and frontend build.
-- **Not Yet Implemented**: Authentication (`bcrypt`/JWT/RBAC), database domain models, match simulator, WebSockets (`ws`), predictions, fan chat, and Gemini AI integration.
+  - **Phase 2**: Authentication & RBAC (`User` model, `Role` enum `fan`/`admin`, `POST /api/auth/signup`, `POST /api/auth/login`, `bcryptjs`, `jsonwebtoken`, `authenticate`/`requireRole` middleware, protected `GET /api/admin/status`, auth rate limiter, env-based admin seed script).
+- **Not Yet Implemented**: Match/Ball models, simulator, WebSockets (`ws`), predictions, fan chat, and Gemini AI integration.
 
 ---
 

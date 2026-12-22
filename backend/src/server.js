@@ -4,6 +4,8 @@ import { loadEnv } from './config/env.js';
 const env = loadEnv();
 const app = createApp({
   frontendUrl: env.FRONTEND_URL,
+  jwtSecret: env.JWT_SECRET,
+  jwtExpiresIn: env.JWT_EXPIRES_IN,
   nodeEnv: env.NODE_ENV,
 });
 

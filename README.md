@@ -1,6 +1,6 @@
 # Krikbuzz Live – A Real-Time Cricket Match Centre with AI
 
-> **Current Phase**: Phase 1 – Project Initialization & Foundation (Completed)
+> **Current Phase**: Phase 2 – Authentication & Role-Based Authorization (Completed)
 
 ## 1. Project Overview & Problem Statement
 
@@ -10,13 +10,13 @@
 
 ## 2. Main Features
 
-### Implemented (Phase 0 & Phase 1)
+### Implemented (Phases 0–2)
 - **Backend Foundation**: Node.js + Express (ES modules), `GET /api/health` (`{ "status": "ok" }`), Prisma + PostgreSQL configuration, Zod validation middleware, Helmet, CORS (`FRONTEND_URL`), global rate limiting, body size limits, and centralized error handling.
+- **Authentication & RBAC**: `User` model & `Role` enum (`fan`, `admin`), `POST /api/auth/signup`, `POST /api/auth/login`, `bcryptjs` hashing, `jsonwebtoken` HS256 verification, `authenticate` & `requireRole` middleware, brute-force rate limiting, protected `GET /api/admin/status`, and env-based admin seed (`npm run prisma:seed`).
 - **Frontend Foundation**: React + Vite + Tailwind CSS responsive shell with Header, Navigation, Match Centre, Scoreboard placeholder, reusable UI components (`Card`, `Badge`, `Button`, `LoadingState`, `EmptyState`, `ErrorState`), and live backend health status indicator.
 - **Security & Documentation**: `.gitignore`, `.env.example` templates, startup env validation, [docs/SECURITY.md](docs/SECURITY.md), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), and [docs/REQUIREMENTS_CHECKLIST.md](docs/REQUIREMENTS_CHECKLIST.md).
 
 ### Planned (Upcoming Phases)
-- JWT authentication and server-side role-based access control (RBAC).
 - Live ball-by-ball cricket scoring, simulator, and WebSocket (`ws`) broadcasting with missed-event replay.
 - Atomic fan predictions and moderated, rate-limited fan chat.
 - Grounded AI match commentary/insights via Google Gemini API.

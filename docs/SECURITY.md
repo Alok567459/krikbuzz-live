@@ -131,6 +131,18 @@ Key principles:
 
 ## 10. Phase Audit Log
 
+### Phase 2 — Authentication & Role-Based Authorization
+- **Scope**: `User` model & `Role` enum, `signup`/`login` routes, `bcryptjs` hashing, `jsonwebtoken` HS256 verification, `authenticate`/`requireRole` middleware, auth rate limiter, and `prisma/seed.js`.
+- **Checks Performed**:
+  - Verified `signupUser()` always forces `role: 'fan'` and ignores client-supplied role fields.
+  - Verified `sanitizeUser()` explicitly allowlists fields and never returns `passwordHash`.
+  - Verified `loginUser()` returns generic `401 Invalid email or password` for both unknown emails and wrong passwords, with a dummy bcrypt compare to reduce timing leaks.
+  - Verified `authenticate()` validates HS256 signature and `exp`, ignoring any client headers like `x-user-role`.
+  - Verified `createAuthRateLimiter()` restricts auth endpoints to 10 requests / 15 min per IP by default.
+  - Verified `prisma/seed.js` reads admin credentials solely from environment variables and never hardcodes secrets.
+- **Vulnerabilities Found**: None in Phase 2 implementation.
+- **Runtime / Automated Tests**: `cd backend && npm test` (13/13 passed, including missing/invalid/expired JWT, fan->admin `403`, admin->admin `200`, duplicate email `409`, invalid email/weak password `400`).
+
 ### Phase 1 (App Foundation) — Backend & Frontend Initialization
 - **Scope**: `backend/` Express + Prisma + Zod + Helmet/CORS/rate-limit setup; `frontend/` React + Vite + Tailwind shell; `backend/.env.example`, `frontend/.env.example`, `.gitignore`.
 - **Checks Performed**:

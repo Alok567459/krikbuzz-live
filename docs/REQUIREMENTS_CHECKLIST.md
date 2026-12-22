@@ -25,8 +25,20 @@
 - [x] Loading, empty, and error states
 - [x] Health endpoint test (`backend/tests/health.test.js`) and frontend production build verification
 
+## Phase 2 — Authentication & Role-Based Authorization
+- [x] Prisma `User` model (`id`, `name`, `email` unique, `passwordHash`, `role`, `createdAt`, `updatedAt`) and `Role` enum (`fan`, `admin`)
+- [x] `POST /api/auth/signup` with bcrypt hashing, email normalization, default `fan` role, returning `{ token, user }`
+- [x] `POST /api/auth/login` with generic 401 errors and timing-safe dummy compare
+- [x] Signed JWT tokens (`HS256`) with configurable `JWT_EXPIRES_IN`
+- [x] `authenticate()` and `requireRole()` RBAC middleware
+- [x] Protected admin endpoint (`GET /api/admin/status`)
+- [x] Brute-force rate limiter on auth endpoints (`createAuthRateLimiter`)
+- [x] Secure env-based admin seed script (`backend/prisma/seed.js`)
+- [x] Never return `passwordHash` in API responses
+- [x] Comprehensive tests (`backend/tests/auth.test.js`, 11/11 passed)
+- [x] Prisma migration (`20261222000000_init_auth`) applied to PostgreSQL (`krikbuzz`) via `prisma migrate deploy`
+
 ## Upcoming Phases (Not Yet Implemented)
-- [ ] Phase 2: Database models, authentication (`bcrypt`, JWT, RBAC)
 - [ ] Phase 3: Cricket match & ball-by-ball scoring + simulator
 - [ ] Phase 4: Native WebSocket (`ws`) broadcasting & reconnection replay
 - [ ] Phase 5: Fan predictions & moderated chat

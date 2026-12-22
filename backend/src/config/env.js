@@ -16,6 +16,7 @@ const envSchema = z.object({
   JWT_SECRET: z
     .string()
     .min(16, 'JWT_SECRET must be at least 16 characters (32+ recommended in production)'),
+  JWT_EXPIRES_IN: z.string().min(1).default('24h'),
   GEMINI_API_KEY: z.string().optional().default(''),
 });
 

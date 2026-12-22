@@ -2,15 +2,27 @@ import cors from 'cors';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
+import { prisma } from './db/prisma.js';
+import { authenticate, requireRole } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { createAuthRoutes } from './routes/auth.routes.js';
 import healthRoutes from './routes/health.routes.js';
 
 /**
  * Creates and configures the Express application.
- * @param {{ frontendUrl: string, nodeEnv?: string }} config
+ * @param {{
+ *   frontendUrl: string,
+ *   jwtSecret: string,
+ *   jwtExpiresIn?: string,
+ *   nodeEnv?: string,
+ *   userRepo?: object,
+ *   authRateLimitMax?: number,
+ * }} config
  */
 export function createApp(config) {
   const app = express();
+  const userRepo = config.userRepo ?? prisma.user;
+  const authMiddleware = authenticate({ jwtSecret: config.jwtSecret });
 
   // Security headers
   app.use(helmet());
@@ -44,8 +56,25 @@ export function createApp(config) {
   app.use(express.json({ limit: '100kb' }));
   app.use(express.urlencoded({ extended: false, limit: '100kb' }));
 
-  // Routes
+  // Public routes
   app.use('/api', healthRoutes);
+  app.use(
+    '/api/auth',
+    createAuthRoutes({
+      userRepo,
+      jwtSecret: config.jwtSecret,
+      jwtExpiresIn: config.jwtExpiresIn ?? '24h',
+      authRateLimitMax: config.authRateLimitMax ?? 10,
+    })
+  );
+
+  // Admin-only verification endpoint (protected by JWT + server-side RBAC)
+  app.get('/api/admin/status', authMiddleware, requireRole('admin'), (req, res) => {
+    res.status(200).json({
+      status: 'ok',
+      role: req.user.role,
+    });
+  });
 
   // 404 & centralized error handling
   app.use(notFoundHandler);

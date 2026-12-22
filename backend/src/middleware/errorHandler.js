@@ -39,6 +39,13 @@ export function errorHandler(err, req, res, _next) {
     });
   }
 
+  if (err?.code === 'P2002') {
+    return res.status(409).json({
+      error: 'Conflict',
+      message: 'Resource already exists',
+    });
+  }
+
   const statusCode = Number.isInteger(err?.statusCode) ? err.statusCode : 500;
   const isProd = process.env.NODE_ENV === 'production';
 

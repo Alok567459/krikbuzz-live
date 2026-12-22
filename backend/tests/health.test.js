@@ -4,6 +4,7 @@ import { createApp } from '../src/app.js';
 
 const app = createApp({
   frontendUrl: 'http://localhost:5173',
+  jwtSecret: 'test-jwt-secret-key-at-least-16-chars',
   nodeEnv: 'test',
 });
 

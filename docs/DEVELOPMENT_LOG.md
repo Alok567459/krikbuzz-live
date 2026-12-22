@@ -4,6 +4,33 @@ Chronological record of every development phase, architectural decision, change,
 
 ---
 
+## 2026-12-22 — Phase 2: Authentication & Role-Based Authorization
+
+### Phase & Goal
+- Implement secure user signup, login, bcrypt password hashing, JWT authentication, and server-side RBAC (`fan` / `admin`) for Krikbuzz Live.
+
+### Changes Made
+- **Dependencies**: Added `bcryptjs` and `jsonwebtoken` to `backend/package.json`.
+- **Database**: Added `Role` enum (`fan`, `admin`) and `User` model (`users` table) in `backend/prisma/schema.prisma`, plus env-based admin seed script `backend/prisma/seed.js` (`npm run prisma:seed`).
+- **Config**: Added `JWT_EXPIRES_IN` (default `24h`) to `backend/src/config/env.js` and documented optional seed vars in `backend/.env.example`.
+- **New Backend Modules**:
+  - `src/utils/appError.js` (`AppError`)
+  - `src/validators/auth.validator.js` (`signupSchema`, `loginSchema`)
+  - `src/services/auth.service.js` (`signupUser`, `loginUser`, `sanitizeUser`, `signToken`, `normalizeEmail`)
+  - `src/middleware/auth.js` (`authenticate`, `requireRole`)
+  - `src/middleware/rateLimit.js` (`createAuthRateLimiter`)
+  - `src/controllers/auth.controller.js` (`createAuthController`)
+  - `src/routes/auth.routes.js` (`createAuthRoutes`)
+- **Updated**: `src/app.js` (mounted `/api/auth` and protected `/api/admin/status`), `src/server.js`, `src/middleware/errorHandler.js` (handles `P2002` -> `409`).
+- **Tests**: Updated `tests/health.test.js` and added `tests/auth.test.js` (11 test cases).
+
+### Tests Performed
+- `cd backend && npx prisma migrate deploy` — Applied `20261222000000_init_auth` to PostgreSQL (`krikbuzz`).
+- `cd backend && npx prisma generate` — Passed.
+- `cd backend && npm test` — 13/13 passed (`health.test.js` 2/2, `auth.test.js` 11/11).
+
+---
+
 ## 2026-12-22 — Phase 1: Project Initialization & Foundation
 
 ### Phase & Goal
