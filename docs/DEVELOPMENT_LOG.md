@@ -4,6 +4,42 @@ Chronological record of every development phase, architectural decision, change,
 
 ---
 
+## 2026-12-22 — Phase 1: Project Initialization & Foundation
+
+### Phase & Goal
+- Initialize the Node.js + Express backend (ESM, Prisma, Zod, security middleware, `GET /api/health`) and React + Vite + Tailwind CSS frontend shell.
+
+### Changes Made
+- **Backend (`backend/`)**:
+  - `package.json`: Configured `"type": "module"`, scripts (`dev`, `start`, `test`, `prisma:*`), and dependencies (`express`, `@prisma/client`, `cors`, `helmet`, `express-rate-limit`, `zod`, `dotenv`, `prisma`, `vitest`, `supertest`, `nodemon`).
+  - `prisma/schema.prisma`: Configured PostgreSQL datasource (`DATABASE_URL`) and `prisma-client-js` generator.
+  - `src/config/env.js`: Added `loadEnv()` using Zod to validate `NODE_ENV`, `PORT`, `FRONTEND_URL`, `DATABASE_URL`, `JWT_SECRET`, and `GEMINI_API_KEY`.
+  - `src/db/prisma.js`: Added shared `PrismaClient` singleton.
+  - `src/middleware/validate.js`: Added `validateRequest()` Zod middleware for `body`, `query`, and `params`.
+  - `src/middleware/errorHandler.js`: Added `notFoundHandler` and centralized `errorHandler` (suppresses stack traces in production).
+  - `src/routes/health.routes.js`: Implemented `GET /api/health` returning `{ status: 'ok' }`.
+  - `src/app.js` & `src/server.js`: Configured Helmet, strict CORS (`FRONTEND_URL`), global rate limiting, `100kb` body limits, and graceful shutdown.
+  - `vitest.config.js` & `tests/health.test.js`: Added Supertest integration tests for `/api/health` and 404 handling.
+  - `.env.example`: Aligned origin variable to `FRONTEND_URL`.
+- **Frontend (`frontend/`)**:
+  - `package.json`, `vite.config.js`, `tailwind.config.js`, `postcss.config.js`, `index.html`, `src/styles/index.css`: Initialized React 18 + Vite + Tailwind CSS.
+  - `src/services/api.js`: Added `fetchHealth()` using `VITE_API_URL`.
+  - `src/components/ui/`: Added `Card`, `Badge`, `Button`, `LoadingState`, `EmptyState`, `ErrorState`.
+  - `src/components/layout/`: Added `Header` (navigation + API status badge) and `Layout`.
+  - `src/components/match/ScoreboardPlaceholder.jsx` & `src/pages/MatchCentrePage.jsx` & `src/App.jsx`: Built initial responsive Match Centre UI with loading/empty/error states.
+- **Docs Updated**: `README.md`, `PROJECT_CONTEXT.md`, `docs/REQUIREMENTS_CHECKLIST.md`, `docs/TESTING.md`, `docs/SECURITY.md`, `docs/DEVELOPMENT_LOG.md`.
+
+### Technical Decisions
+- Used `FRONTEND_URL` in backend config for explicit CORS allowlisting.
+- Added `"browserslist": ["defaults"]` in `frontend/package.json` and `css.postcss.plugins: []` in `backend/vitest.config.js` so builds/tests stay self-contained within each package directory.
+
+### Tests Performed
+- `cd backend && npx prisma generate` — Passed.
+- `cd backend && npm test` — 2/2 tests passed (`tests/health.test.js`).
+- `cd frontend && npm run build` — Passed (`vite build`).
+
+---
+
 ## 2026-12-21 — Phase 0: Security Policy, Environment Foundation & Documentation System
 
 ### Phase & Goal

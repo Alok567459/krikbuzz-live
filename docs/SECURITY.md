@@ -131,7 +131,18 @@ Key principles:
 
 ## 10. Phase Audit Log
 
-### Phase 1 — Documentation & Environment Configuration Foundation
+### Phase 1 (App Foundation) — Backend & Frontend Initialization
+- **Scope**: `backend/` Express + Prisma + Zod + Helmet/CORS/rate-limit setup; `frontend/` React + Vite + Tailwind shell; `backend/.env.example`, `frontend/.env.example`, `.gitignore`.
+- **Checks Performed**:
+  - Verified no `.env` files or secrets exist in tracked/created files (`backend/.env.example` uses placeholders only).
+  - Verified `frontend/` only references `VITE_API_URL` (no backend secrets).
+  - Verified `backend/src/config/env.js` validates `NODE_ENV`, `PORT`, `FRONTEND_URL`, `DATABASE_URL`, `JWT_SECRET` at startup.
+  - Verified `backend/src/app.js` applies `helmet()`, explicit `FRONTEND_URL` CORS, `express-rate-limit` (200/15m), and `100kb` JSON/urlencoded limits.
+  - Verified `backend/src/middleware/errorHandler.js` suppresses stack traces in `production`.
+- **Vulnerabilities Found**: None in Phase 1 scope.
+- **Runtime / Automated Tests**: `cd backend && npm test` (2/2 passed: `/api/health` and 404); `cd frontend && npm run build` passed.
+
+### Phase 0 — Documentation & Environment Configuration Foundation
 - **Scope**: `.gitignore`, `backend/.env.example`, `frontend/.env.example`, `README.md`, `docs/SECURITY.md`.
 - **Checks Performed**:
   - Verified `.gitignore` excludes all `.env*` files (while allowing `.env.example`), `node_modules/`, build outputs, logs, certificates, and local database files.
