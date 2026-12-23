@@ -68,7 +68,8 @@ export function createApp(config) {
       userRepo,
       jwtSecret: config.jwtSecret,
       jwtExpiresIn: config.jwtExpiresIn ?? '24h',
-      authRateLimitMax: config.authRateLimitMax ?? 10,
+      authRateLimitMax:
+        config.authRateLimitMax ?? (config.nodeEnv === 'production' ? 15 : 100),
     })
   );
 

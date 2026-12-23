@@ -16,6 +16,16 @@
 
 ## 2. Test Execution Log
 
+### Phase 5 — 2026-12-23
+- **Backend Unit & Integration (`cd backend && npm test`)**: **33/33 tests passed** across 6 test files:
+  - `tests/health.test.js` (2/2)
+  - `tests/auth.test.js` (11/11)
+  - `tests/scoringEngine.test.js` (6/6)
+  - `tests/matches.test.js` (5/5)
+  - `tests/websocket.test.js` (5/5)
+  - `tests/predictions.test.js` (4/4: bucket boundaries `0/5/6/10/11/24`, 10/3/0 scoring, auth requirement, 5-way concurrent duplicate rejection, wide-ball over-start locking, mid-over pending vs over-end settlement, innings transitions, and leaderboard ranking).
+- **Frontend Production Build (`cd frontend && npm run build`)**: Passed (`40 modules transformed`).
+
 ### Phase 4 — 2026-12-23
 - **Backend Unit & Integration (`cd backend && npm test`)**: **29/29 tests passed** across 5 test files:
   - `tests/health.test.js` (2/2 passed)

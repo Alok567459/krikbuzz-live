@@ -4,6 +4,27 @@ Chronological record of every development phase, architectural decision, change,
 
 ---
 
+## 2026-12-23 — Phase 5: Match Predictions & Leaderboard
+
+### Phase & Goal
+- Implement over-runs predictions (`0-5`, `6-10`, `11+`), atomic locking & scoring, leaderboard API, and frontend Prediction + Leaderboard UIs.
+
+### Changes Made
+- **Backend**:
+  - `src/services/prediction.service.js`: Implemented `submitPrediction()` (match `FOR UPDATE` lock + DB unique constraint), `lockAndScoreOverPredictions()` (locks on first ball, settles on over completion with `status: 'pending'` guard), `getUserMatchPredictions()`, `getMatchLeaderboard()`, `getBucketForRuns()`, `scorePredictionBucket()`.
+  - `src/validators/prediction.validator.js`, `src/controllers/prediction.controller.js`, `src/routes/match.routes.js`: Added `POST /api/matches/:id/predictions`, `GET /api/matches/:id/predictions/me`, and `GET /api/matches/:id/leaderboard`.
+  - `src/services/match.service.js` & `src/websocket/matchSocket.js`: Integrated `lockAndScoreOverPredictions()` into `recordNextBall()` transaction and included `predictionScoredCount` in ball broadcasts.
+- **Frontend**:
+  - `src/services/api.js`: Added `signup`, `login`, `submitPrediction`, `fetchMyPredictions`, `fetchLeaderboard`.
+  - `src/components/auth/AuthBar.jsx`, `src/components/predictions/PredictionsPanel.jsx`, `src/components/predictions/LeaderboardPanel.jsx`, `src/pages/MatchCentrePage.jsx`, `src/App.jsx`: Added fan sign-in/up bar, prediction selector, lock countdown, history, points, and auto-refreshing leaderboard.
+- **Tests**: Added `backend/tests/predictions.test.js` (4 tests).
+
+### Tests Performed
+- `cd backend && npm test` — **33/33 passed**.
+- `cd frontend && npm run build` — Passed (`40 modules transformed`).
+
+---
+
 ## 2026-12-23 — Phase 4: Real-Time WebSocket System
 
 ### Phase & Goal

@@ -11,6 +11,7 @@
 - **Applied Migrations**:
   - `20261222000000_init_auth` (`users`, `Role`)
   - `20261222150000_cricket_models` (`matches`, `innings`, `balls`, `predictions`, `chat_messages`, `MatchStatus`, `ExtraType`, `PredictionStatus`)
+  - `20261223143000_demo_prediction_cycle` (`Match.cycle`, `Match.currentCycleStartSeq`, `Prediction.cycle`)
 
 ### Entity-Relationship Overview
 

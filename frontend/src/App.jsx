@@ -4,12 +4,42 @@ import { useMatchSocket } from './hooks/useMatchSocket.js';
 import { MatchCentrePage } from './pages/MatchCentrePage.jsx';
 import { fetchHealth, fetchMatches } from './services/api.js';
 
+const AUTH_STORAGE_KEY = 'krikbuzz_auth';
+
+function loadStoredAuth() {
+  try {
+    const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
   const [activeTab, setActiveTab] = useState('match-centre');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [apiStatus, setApiStatus] = useState('checking');
   const [activeMatch, setActiveMatch] = useState(null);
+  const [auth, setAuth] = useState(loadStoredAuth);
+
+  const handleAuthSuccess = useCallback((authData) => {
+    setAuth(authData);
+    try {
+      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authData));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, []);
+
+  const handleLogout = useCallback(() => {
+    setAuth(null);
+    try {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const loadInitialData = useCallback(async () => {
     setLoading(true);
@@ -65,6 +95,9 @@ export default function App() {
         wsStatus={wsStatus}
         wsError={wsError}
         lastSeq={lastSeq}
+        auth={auth}
+        onAuthSuccess={handleAuthSuccess}
+        onLogout={handleLogout}
       />
     </Layout>
   );

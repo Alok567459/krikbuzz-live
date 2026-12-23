@@ -1,5 +1,6 @@
 import { prisma } from '../db/prisma.js';
 import { AppError } from '../utils/appError.js';
+import { lockAndScoreOverPredictions } from './prediction.service.js';
 import {
   calculateRunRate,
   computeNextBallPosition,
@@ -198,6 +199,16 @@ export async function recordNextBall(
       },
     });
 
+    const overCompleted = (legal && newLegalBalls % 6 === 0) || inningsEnded;
+    const predictionScoring = await lockAndScoreOverPredictions(tx, {
+      matchId,
+      cycle: match.cycle ?? 1,
+      currentCycleStartSeq: match.currentCycleStartSeq ?? 0,
+      inningsNumber: activeInningsNumber,
+      overNumber,
+      overCompleted,
+    });
+
     let updatedMatch = match;
 
     if (inningsEnded && activeInningsNumber === 1) {
@@ -254,6 +265,8 @@ export async function recordNextBall(
             status: 'live',
             currentInnings: 1,
             targetRuns: null,
+            cycle: { increment: 1 },
+            currentCycleStartSeq: nextSequenceNumber,
           },
         });
       } else {
@@ -268,6 +281,7 @@ export async function recordNextBall(
       ball,
       innings: updatedInnings,
       match: updatedMatch,
+      predictionScoredCount: predictionScoring.scoredCount,
     };
   });
 

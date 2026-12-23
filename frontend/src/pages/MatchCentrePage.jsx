@@ -1,4 +1,7 @@
+import { AuthBar } from '../components/auth/AuthBar.jsx';
 import { LiveScoreboard } from '../components/match/LiveScoreboard.jsx';
+import { LeaderboardPanel } from '../components/predictions/LeaderboardPanel.jsx';
+import { PredictionsPanel } from '../components/predictions/PredictionsPanel.jsx';
 import { Card } from '../components/ui/Card.jsx';
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/StateDisplay.jsx';
 
@@ -13,6 +16,9 @@ export function MatchCentrePage({
   wsStatus,
   wsError,
   lastSeq,
+  auth,
+  onAuthSuccess,
+  onLogout,
 }) {
   if (loading) {
     return <LoadingState message="Connecting to Krikbuzz Live backend..." />;
@@ -27,15 +33,6 @@ export function MatchCentrePage({
       <EmptyState
         title="Detailed Scorecard Coming Soon"
         description="Full batting, bowling, and fall-of-wickets tables will be populated in an upcoming phase."
-      />
-    );
-  }
-
-  if (activeTab === 'predictions') {
-    return (
-      <EmptyState
-        title="Fan Predictions Coming Soon"
-        description="Over-by-over and match predictions will be unlocked in the Predictions & Chat phase."
       />
     );
   }
@@ -57,6 +54,30 @@ export function MatchCentrePage({
         actionLabel="Refresh"
         onAction={onRetry}
       />
+    );
+  }
+
+  if (activeTab === 'predictions') {
+    return (
+      <div className="space-y-6">
+        <AuthBar user={auth?.user} onAuthSuccess={onAuthSuccess} onLogout={onLogout} />
+        <LiveScoreboard
+          match={match}
+          scoreboard={scoreboard}
+          recentBalls={balls}
+          wsStatus={wsStatus}
+          lastSeq={lastSeq}
+        />
+        <div className="grid gap-6 lg:grid-cols-2">
+          <PredictionsPanel
+            match={match}
+            scoreboard={scoreboard}
+            token={auth?.token}
+            lastSeq={lastSeq}
+          />
+          <LeaderboardPanel matchId={match.id} lastSeq={lastSeq} />
+        </div>
+      </div>
     );
   }
 
@@ -105,12 +126,7 @@ export function MatchCentrePage({
           )}
         </Card>
 
-        <Card>
-          <h3 className="text-sm font-semibold text-white">Fan Chat &amp; Match Pulse</h3>
-          <p className="mt-2 text-sm text-slate-400">
-            Interactive fan chat and live predictions will be enabled in the next phase.
-          </p>
-        </Card>
+        <LeaderboardPanel matchId={match.id} lastSeq={lastSeq} />
       </div>
     </div>
   );

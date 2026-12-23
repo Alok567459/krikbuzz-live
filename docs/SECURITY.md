@@ -131,6 +131,16 @@ Key principles:
 
 ## 10. Phase Audit Log
 
+### Phase 5 — Match Predictions & Leaderboard
+- **Scope**: `prediction.service.js`, `prediction.validator.js`, `prediction.controller.js`, `match.routes.js`, `frontend/src/components/predictions/*`, `AuthBar.jsx`.
+- **Checks Performed**:
+  - Verified `POST /api/matches/:id/predictions` requires `authenticate()` and derives `userId` strictly from `req.user.id` (never client body) and `createdAt` from DB server timestamp.
+  - Verified `submitPrediction()` acquires `SELECT ... FOR UPDATE` on `matches` and checks both `legalBalls` and existing `Ball` rows (including wides/no-balls) before creating the prediction.
+  - Verified `lockAndScoreOverPredictions()` guards updates with `where: { id, status: 'pending' }` so no prediction can be scored twice.
+  - Verified `GET /api/matches/:id/leaderboard` selects only `user.id` and `user.name` (never `email` or `passwordHash`).
+- **Vulnerabilities Found**: None in Phase 5 scope.
+- **Runtime / Automated Tests**: `cd backend && npm test` — **33/33 passed** (`tests/predictions.test.js` 4/4); `cd frontend && npm run build` passed.
+
 ### Phase 4 — Real-Time WebSocket System
 - **Scope**: `backend/src/websocket/matchSocket.js`, `frontend/src/hooks/useMatchSocket.js`, `backend/src/server.js`.
 - **Checks Performed**:

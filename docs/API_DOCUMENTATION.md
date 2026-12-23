@@ -33,10 +33,18 @@
   - Response `201 Created`: `{ "ball": { ... }, "innings": { ... }, "match": { ... } }`
   - Errors: `401` (missing/invalid JWT), `403` (`fan` role), `404` (match not found), `409` (non-demo match already completed).
 
+### Predictions & Leaderboard
+- **`POST /api/matches/:id/predictions`** (`Bearer JWT` required)
+  - Request: `{ "innings": 1 | 2, "over": number, "bucket": "0-5" | "6-10" | "11+" }`
+  - Response `201 Created`: `{ "prediction": { id, userId, matchId, innings, over, bucket, status, pointsAwarded, isLocked, createdAt } }`
+  - Errors: `401` (unauthenticated), `404` (match not found), `409` (duplicate prediction or over already started/completed).
+- **`GET /api/matches/:id/predictions/me`** (`Bearer JWT` required)
+  - Response `200 OK`: `{ "predictions": [ ... ] }`
+- **`GET /api/matches/:id/leaderboard`** (Public)
+  - Response `200 OK`: `{ "leaderboard": [ { rank, userId, name, totalPoints, predictionsCount, exactHits } ] }` (never exposes email or `passwordHash`).
+
 ---
 
 ## 2. Planned Endpoints (Upcoming Phases)
 
-- WebSocket live ball & chat streaming (`ws`)
-- Fan predictions submission & leaderboard
 - Moderated fan chat & AI match insights

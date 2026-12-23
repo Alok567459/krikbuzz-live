@@ -60,6 +60,15 @@
 - [x] Live Scoreboard UI (`frontend/src/components/match/LiveScoreboard.jsx`) displaying runs, wickets, overs, run rate, extras, and recent deliveries
 - [x] Automated WebSocket tests (`backend/tests/websocket.test.js`: validation/auth, single client, 50 simultaneous clients < 1s, reconnection replay, ball arriving during replay, cleanup)
 
+## Phase 5 — Match Predictions & Leaderboard
+- [x] `POST /api/matches/:id/predictions` (`{ innings, over, bucket }`) with JWT auth (`userId` from token, server-side timestamp)
+- [x] Buckets `0-5`, `6-10`, `11+` and scoring (`10` exact, `3` adjacent, `0` non-adjacent)
+- [x] Row-locked PostgreSQL transaction + DB unique constraint preventing duplicate and late predictions
+- [x] Automatic over-start locking and over-completion scoring inside `recordNextBall()` (`status: 'pending'` guard prevents double scoring)
+- [x] `GET /api/matches/:id/leaderboard` and `GET /api/matches/:id/predictions/me`
+- [x] Frontend `AuthBar`, `PredictionsPanel` (bucket picker, lock countdown, history, points), and live `LeaderboardPanel`
+- [x] Tests (`backend/tests/predictions.test.js` 4/4 passed: boundaries, concurrent duplicate submissions, locking, scoring, innings transitions, leaderboard)
+- [x] Phase 5 review & demo-cycle fix completed (`20261223143000_demo_prediction_cycle` migration, `AuthBar` validation detail display, dev auth rate limit `100`)
+
 ## Upcoming Phases (Not Yet Implemented)
-- [ ] Phase 5: Fan predictions & moderated chat
-- [ ] Phase 6: Grounded Gemini AI integration
+- [ ] Phase 6: Moderated fan chat & Grounded Gemini AI integration

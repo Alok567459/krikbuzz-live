@@ -50,22 +50,24 @@ model User {
 }
 
 model Match {
-  id             String        @id @default(uuid())
-  title          String
-  teamA          String
-  teamB          String
-  format         String        @default("T20")
-  oversLimit     Int           @default(20)
-  status         MatchStatus   @default(live)
-  currentInnings Int           @default(1)
-  targetRuns     Int?
-  isDemo         Boolean       @default(false)
-  createdAt      DateTime      @default(now())
-  updatedAt      DateTime      @updatedAt
-  innings        Innings[]
-  balls          Ball[]
-  predictions    Prediction[]
-  chatMessages   ChatMessage[]
+  id                   String        @id @default(uuid())
+  title                String
+  teamA                String
+  teamB                String
+  format               String        @default("T20")
+  oversLimit           Int           @default(20)
+  status               MatchStatus   @default(live)
+  currentInnings       Int           @default(1)
+  targetRuns           Int?
+  isDemo               Boolean       @default(false)
+  cycle                Int           @default(1)
+  currentCycleStartSeq Int           @default(0)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  innings              Innings[]
+  balls                Ball[]
+  predictions          Prediction[]
+  chatMessages         ChatMessage[]
 
   @@index([status])
   @@map("matches")
@@ -120,6 +122,7 @@ model Prediction {
   id             String           @id @default(uuid())
   userId         String
   matchId        String
+  cycle          Int              @default(1)
   inningsNumber  Int
   overNumber     Int
   predictionType String
@@ -132,7 +135,7 @@ model Prediction {
   user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   match          Match            @relation(fields: [matchId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, matchId, inningsNumber, overNumber, predictionType])
+  @@unique([userId, matchId, cycle, inningsNumber, overNumber, predictionType])
   @@index([matchId, status])
   @@map("predictions")
 }

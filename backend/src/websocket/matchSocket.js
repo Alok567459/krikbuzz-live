@@ -10,7 +10,7 @@ const clientMessageSchema = z.object({
 /**
  * Formats a persisted ball + innings + match snapshot into the standard WS ball event.
  */
-export function formatBallEvent({ ball, innings, match }) {
+export function formatBallEvent({ ball, innings, match, predictionScoredCount = 0 }) {
   return {
     type: 'ball',
     seq: ball.sequenceNumber,
@@ -28,6 +28,7 @@ export function formatBallEvent({ ball, innings, match }) {
     isLegalDelivery: ball.isLegalDelivery,
     commentary: ball.commentary,
     createdAt: ball.createdAt,
+    predictionScoredCount,
     scoreboard: innings
       ? {
           inningsNumber: innings.inningsNumber,

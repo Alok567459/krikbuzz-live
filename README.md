@@ -1,6 +1,6 @@
 # Krikbuzz Live – A Real-Time Cricket Match Centre with AI
 
-> **Current Phase**: Phase 4 – Real-Time WebSocket System (Completed)
+> **Current Phase**: Phase 5 – Match Predictions & Leaderboard (Completed)
 
 ## 1. Project Overview & Problem Statement
 
@@ -15,12 +15,12 @@
 - **Authentication & RBAC**: `User` model & `Role` enum (`fan`, `admin`), `POST /api/auth/signup`, `POST /api/auth/login`, `bcryptjs` hashing, `jsonwebtoken` HS256 verification, `authenticate` & `requireRole` middleware, brute-force rate limiting, protected `GET /api/admin/status`, and env-based admin seed (`npm run prisma:seed`).
 - **Cricket Engine, DB Models & Demo Simulator**: Prisma models (`Match`, `Innings`, `Ball`, `Prediction`, `ChatMessage`), pure `scoringEngine.js`, transactional `match.service.js`, singleton endless `demo` simulator (`SIMULATOR_INTERVAL_MS`), `GET /api/matches`, `GET /api/matches/:id/balls?since=<seq>`, and admin-only `POST /api/matches/:id/simulate`.
 - **Real-Time WebSockets & Live Scoreboard**: Native `ws` server at `/ws?matchId=<id>&since=<seq>` with race-free missed-ball replay, heartbeat cleanup, React `useMatchSocket` hook, and live `LiveScoreboard` UI (runs, wickets, overs, run rate, extras, recent deliveries).
+- **Predictions & Leaderboard**: `POST /api/matches/:id/predictions`, `GET /api/matches/:id/predictions/me`, `GET /api/matches/:id/leaderboard`, atomic over-start locking, over-completion scoring (`10` / `3` / `0` pts), and frontend `AuthBar`, `PredictionsPanel`, and `LeaderboardPanel`.
 - **Frontend Foundation**: React + Vite + Tailwind CSS responsive shell with Header, Navigation, Match Centre, reusable UI components (`Card`, `Badge`, `Button`, `LoadingState`, `EmptyState`, `ErrorState`), and live backend health status indicator.
 - **Security & Documentation**: `.gitignore`, `.env.example` templates, startup env validation, [docs/SECURITY.md](docs/SECURITY.md), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), and [docs/REQUIREMENTS_CHECKLIST.md](docs/REQUIREMENTS_CHECKLIST.md).
 
 ### Planned (Upcoming Phases)
-- Atomic fan predictions and moderated, rate-limited fan chat.
-- Grounded AI match commentary/insights via Google Gemini API.
+- Moderated, rate-limited fan chat and Grounded AI match commentary/insights via Google Gemini API.
 
 ## 3. Technology Stack
 
