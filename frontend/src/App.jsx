@@ -1,26 +1,32 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Layout } from './components/layout/Layout.jsx';
+import { useMatchSocket } from './hooks/useMatchSocket.js';
 import { MatchCentrePage } from './pages/MatchCentrePage.jsx';
-import { fetchHealth } from './services/api.js';
+import { fetchHealth, fetchMatches } from './services/api.js';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('match-centre');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [apiStatus, setApiStatus] = useState('checking');
+  const [activeMatch, setActiveMatch] = useState(null);
 
-  const checkHealth = useCallback(async () => {
+  const loadInitialData = useCallback(async () => {
     setLoading(true);
     setError('');
     setApiStatus('checking');
 
     try {
-      const data = await fetchHealth();
-      if (data?.status === 'ok') {
-        setApiStatus('ok');
-      } else {
+      const healthData = await fetchHealth();
+      if (healthData?.status !== 'ok') {
         throw new Error('Unexpected health response from backend');
       }
+      setApiStatus('ok');
+
+      const matchesData = await fetchMatches();
+      const matches = matchesData?.matches ?? [];
+      const demoOrFirst = matches.find((m) => m.id === 'demo') || matches[0] || null;
+      setActiveMatch(demoOrFirst);
     } catch (err) {
       setApiStatus('error');
       setError(err instanceof Error ? err.message : 'Failed to reach backend API');
@@ -30,8 +36,21 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    checkHealth();
-  }, [checkHealth]);
+    loadInitialData();
+  }, [loadInitialData]);
+
+  const initialScoreboard = useMemo(() => {
+    if (!activeMatch?.innings?.length) return null;
+    return (
+      activeMatch.innings.find((inn) => inn.inningsNumber === activeMatch.currentInnings) ||
+      activeMatch.innings[0]
+    );
+  }, [activeMatch]);
+
+  const { balls, scoreboard, status: wsStatus, error: wsError, lastSeq } = useMatchSocket(
+    activeMatch?.id,
+    { initialSeq: 0, initialScoreboard }
+  );
 
   return (
     <Layout activeTab={activeTab} onSelectTab={setActiveTab} apiStatus={apiStatus}>
@@ -39,7 +58,13 @@ export default function App() {
         activeTab={activeTab}
         loading={loading}
         error={error}
-        onRetry={checkHealth}
+        onRetry={loadInitialData}
+        match={activeMatch}
+        scoreboard={scoreboard}
+        balls={balls}
+        wsStatus={wsStatus}
+        wsError={wsError}
+        lastSeq={lastSeq}
       />
     </Layout>
   );

@@ -1,20 +1,44 @@
+import http from 'node:http';
 import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
 import { prisma } from './db/prisma.js';
+import { recordNextBall } from './services/match.service.js';
 import { startDemoSimulator, stopDemoSimulator } from './simulator/demoSimulator.js';
+import { attachMatchWebSocketServer, formatBallEvent } from './websocket/matchSocket.js';
 
 const env = loadEnv();
+
+let wsServer = null;
+const onBallCommitted = (result) => {
+  if (wsServer) {
+    wsServer.broadcastBall(formatBallEvent(result));
+  }
+};
+
 const app = createApp({
   frontendUrl: env.FRONTEND_URL,
   jwtSecret: env.JWT_SECRET,
   jwtExpiresIn: env.JWT_EXPIRES_IN,
   nodeEnv: env.NODE_ENV,
+  onBallCommitted,
 });
 
-const server = app.listen(env.PORT, async () => {
+const server = http.createServer(app);
+wsServer = attachMatchWebSocketServer(server, {
+  jwtSecret: env.JWT_SECRET,
+  frontendUrl: env.FRONTEND_URL,
+  requireAuth: env.WS_REQUIRE_AUTH,
+  heartbeatIntervalMs: env.WS_HEARTBEAT_INTERVAL_MS,
+  maxConnections: env.WS_MAX_CONNECTIONS,
+});
+
+server.listen(env.PORT, async () => {
   console.log(`Krikbuzz Live backend listening on port ${env.PORT} (${env.NODE_ENV})`);
   try {
-    const sim = await startDemoSimulator({ intervalMs: env.SIMULATOR_INTERVAL_MS });
+    const sim = await startDemoSimulator({
+      intervalMs: env.SIMULATOR_INTERVAL_MS,
+      onBall: (matchId) => recordNextBall(matchId, null, prisma, onBallCommitted),
+    });
     if (sim.started) {
       console.log(`Demo ball simulator started (interval: ${env.SIMULATOR_INTERVAL_MS}ms)`);
     }
@@ -26,6 +50,9 @@ const server = app.listen(env.PORT, async () => {
 function shutdown(signal) {
   console.log(`Received ${signal}. Shutting down gracefully...`);
   stopDemoSimulator();
+  if (wsServer) {
+    wsServer.close();
+  }
   server.close(async () => {
     await prisma.$disconnect();
     process.exit(0);

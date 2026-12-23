@@ -131,6 +131,16 @@ Key principles:
 
 ## 10. Phase Audit Log
 
+### Phase 4 — Real-Time WebSocket System
+- **Scope**: `backend/src/websocket/matchSocket.js`, `frontend/src/hooks/useMatchSocket.js`, `backend/src/server.js`.
+- **Checks Performed**:
+  - Verified WebSocket upgrade enforces `FRONTEND_URL` origin check (`403`), `matchId` & `since` validation (`400`/`404`), JWT verification (`401` on invalid/expired tokens, optional `WS_REQUIRE_AUTH`), and `WS_MAX_CONNECTIONS` (`503`).
+  - Verified `maxPayload: 16KB`, per-client incoming message rate limiting (`20` / `10s`), and Zod validation of incoming client frames.
+  - Verified heartbeat ping/pong cleans up stale clients and room references.
+  - Verified no private user data (emails, tokens, `passwordHash`) is included in `formatBallEvent()` broadcasts.
+- **Vulnerabilities Found**: None in Phase 4 scope.
+- **Runtime / Automated Tests**: `cd backend && npm test` — **29/29 passed** (`tests/websocket.test.js` 5/5); `cd frontend && npm run build` passed.
+
 ### Phase 3 — Database Design, Cricket Engine & Ball Simulator
 - **Scope**: Prisma cricket models, `scoringEngine.js`, `match.service.js`, `demoSimulator.js`, `/api/matches` & `/api/matches/:id/balls` & `/api/matches/:id/simulate`.
 - **Checks Performed**:

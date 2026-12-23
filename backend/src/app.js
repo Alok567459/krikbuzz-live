@@ -8,6 +8,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { createAuthRoutes } from './routes/auth.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import { createMatchRoutes } from './routes/match.routes.js';
+import { getBallsSince, listMatches, simulateStep } from './services/match.service.js';
 
 /**
  * Creates and configures the Express application.
@@ -18,6 +19,7 @@ import { createMatchRoutes } from './routes/match.routes.js';
  *   nodeEnv?: string,
  *   userRepo?: object,
  *   matchService?: object,
+ *   onBallCommitted?: (result: object) => void,
  *   authRateLimitMax?: number,
  * }} config
  */
@@ -70,13 +72,20 @@ export function createApp(config) {
     })
   );
 
+  const defaultMatchService = {
+    listMatches,
+    getBallsSince,
+    simulateStep: (matchId, outcomeOverride) =>
+      simulateStep(matchId, outcomeOverride, prisma, config.onBallCommitted),
+  };
+
   // Match & Ball routes
   app.use(
     '/api/matches',
     createMatchRoutes({
       authMiddleware,
       requireAdmin: requireRole('admin'),
-      matchService: config.matchService,
+      matchService: config.matchService ?? defaultMatchService,
     })
   );
 

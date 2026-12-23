@@ -16,6 +16,15 @@
 
 ## 2. Test Execution Log
 
+### Phase 4 — 2026-12-23
+- **Backend Unit & Integration (`cd backend && npm test`)**: **29/29 tests passed** across 5 test files:
+  - `tests/health.test.js` (2/2 passed)
+  - `tests/auth.test.js` (11/11 passed)
+  - `tests/scoringEngine.test.js` (6/6 passed)
+  - `tests/matches.test.js` (5/5 passed)
+  - `tests/websocket.test.js` (5/5 passed: malformed/bad-origin/unknown-match/invalid-JWT rejections, single authenticated client + cleanup, reconnection missed-ball replay + live continuation, race-condition live ball during replay with zero duplicates, 50 simultaneous clients ordered delivery within `< 1000ms`).
+- **Frontend Production Build (`cd frontend && npm run build`)**: Passed (`37 modules transformed`).
+
 ### Phase 3 — 2026-12-22
 - **Backend Unit & PostgreSQL Integration**: `cd backend && npm test` (`vitest run`) — **24/24 tests passed** across 4 test files:
   - `tests/health.test.js` (2/2 passed)

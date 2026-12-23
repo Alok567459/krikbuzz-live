@@ -4,6 +4,29 @@ Chronological record of every development phase, architectural decision, change,
 
 ---
 
+## 2026-12-23 — Phase 4: Real-Time WebSocket System
+
+### Phase & Goal
+- Implement the native `ws` real-time WebSocket server (`/ws?matchId=<id>&since=<seq>`), race-free missed-event replay, React `useMatchSocket` hook, and live Scoreboard UI.
+
+### Changes Made
+- **Dependencies**: Added `ws` to `backend/package.json`.
+- **Config**: Added `WS_REQUIRE_AUTH`, `WS_HEARTBEAT_INTERVAL_MS`, and `WS_MAX_CONNECTIONS` to `backend/src/config/env.js` and `backend/.env.example`.
+- **Backend**:
+  - `src/websocket/matchSocket.js`: Implemented `attachMatchWebSocketServer()` and `formatBallEvent()` with upgrade validation, JWT/Origin checks, connection/message limits, ping/pong heartbeat, and subscribe-first -> buffer -> DB replay -> drain-buffer logic.
+  - `src/services/match.service.js`, `src/app.js`, `src/server.js`: Added post-commit `onBallCommitted` callback so simulator ticks and admin `/simulate` calls broadcast committed balls immediately.
+- **Frontend**:
+  - `src/services/api.js`: Added `fetchMatches()` and `fetchMatchBalls()`.
+  - `src/hooks/useMatchSocket.js`: Implemented sequence-aware WebSocket hook with deduplication, exponential-backoff reconnect (`since`), and cleanup.
+  - `src/components/match/LiveScoreboard.jsx`, `src/pages/MatchCentrePage.jsx`, `src/App.jsx`: Wired live scoreboard (runs, wickets, overs, run rate, extras, recent deliveries) and live commentary feed.
+- **Tests**: Added `backend/tests/websocket.test.js` (5 tests including 50-client <1s benchmark and replay race test).
+
+### Tests Performed
+- `cd backend && npm test` — **29/29 passed** (`websocket.test.js` 5/5).
+- `cd frontend && npm run build` — Passed (`37 modules transformed`).
+
+---
+
 ## 2026-12-22 — Phase 3: Database Design, Cricket Engine & Ball Simulator
 
 ### Phase & Goal

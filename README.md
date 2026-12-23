@@ -1,6 +1,6 @@
 # Krikbuzz Live – A Real-Time Cricket Match Centre with AI
 
-> **Current Phase**: Phase 3 – Database Design, Cricket Engine & Ball Simulator (Completed)
+> **Current Phase**: Phase 4 – Real-Time WebSocket System (Completed)
 
 ## 1. Project Overview & Problem Statement
 
@@ -14,11 +14,11 @@
 - **Backend Foundation**: Node.js + Express (ES modules), `GET /api/health` (`{ "status": "ok" }`), Prisma + PostgreSQL configuration, Zod validation middleware, Helmet, CORS (`FRONTEND_URL`), global rate limiting, body size limits, and centralized error handling.
 - **Authentication & RBAC**: `User` model & `Role` enum (`fan`, `admin`), `POST /api/auth/signup`, `POST /api/auth/login`, `bcryptjs` hashing, `jsonwebtoken` HS256 verification, `authenticate` & `requireRole` middleware, brute-force rate limiting, protected `GET /api/admin/status`, and env-based admin seed (`npm run prisma:seed`).
 - **Cricket Engine, DB Models & Demo Simulator**: Prisma models (`Match`, `Innings`, `Ball`, `Prediction`, `ChatMessage`), pure `scoringEngine.js`, transactional `match.service.js`, singleton endless `demo` simulator (`SIMULATOR_INTERVAL_MS`), `GET /api/matches`, `GET /api/matches/:id/balls?since=<seq>`, and admin-only `POST /api/matches/:id/simulate`.
-- **Frontend Foundation**: React + Vite + Tailwind CSS responsive shell with Header, Navigation, Match Centre, Scoreboard placeholder, reusable UI components (`Card`, `Badge`, `Button`, `LoadingState`, `EmptyState`, `ErrorState`), and live backend health status indicator.
+- **Real-Time WebSockets & Live Scoreboard**: Native `ws` server at `/ws?matchId=<id>&since=<seq>` with race-free missed-ball replay, heartbeat cleanup, React `useMatchSocket` hook, and live `LiveScoreboard` UI (runs, wickets, overs, run rate, extras, recent deliveries).
+- **Frontend Foundation**: React + Vite + Tailwind CSS responsive shell with Header, Navigation, Match Centre, reusable UI components (`Card`, `Badge`, `Button`, `LoadingState`, `EmptyState`, `ErrorState`), and live backend health status indicator.
 - **Security & Documentation**: `.gitignore`, `.env.example` templates, startup env validation, [docs/SECURITY.md](docs/SECURITY.md), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), and [docs/REQUIREMENTS_CHECKLIST.md](docs/REQUIREMENTS_CHECKLIST.md).
 
 ### Planned (Upcoming Phases)
-- WebSocket (`ws`) real-time broadcasting & missed-event replay.
 - Atomic fan predictions and moderated, rate-limited fan chat.
 - Grounded AI match commentary/insights via Google Gemini API.
 

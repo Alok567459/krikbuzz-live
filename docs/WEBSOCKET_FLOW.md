@@ -1,34 +1,70 @@
 # WebSocket Flow — Krikbuzz Live
 
-> **Status**: Documentation Template (No WebSocket server implemented yet)
-> **Last Updated**: 2026-12-21
+> **Status**: Implemented (Phase 4)
+> **Last Updated**: 2026-12-23
 
 ---
 
-## 1. Implemented WebSocket Flows
+## 1. Implemented WebSocket Endpoint & Contract
 
-- None yet.
+- **Endpoint**: `ws://<host>:<port>/ws?matchId=<id>&since=<seq>` (optional `&token=<jwt>` or `Authorization: Bearer <jwt>`).
+- **Library**: Native `ws` (`WebSocketServer` in `noServer` mode attached to `http.Server` in `backend/src/websocket/matchSocket.js`).
+- **Broadcast Message Contract**:
+  ```json
+  {
+    "type": "ball",
+    "seq": 105,
+    "id": "...",
+    "matchId": "demo",
+    "inningsNumber": 1,
+    "sequenceNumber": 105,
+    "overNumber": 17,
+    "ballNumber": 3,
+    "runsScored": 4,
+    "extraRuns": 0,
+    "extraType": null,
+    "isWicket": false,
+    "wicketType": null,
+    "isLegalDelivery": true,
+    "commentary": "...",
+    "createdAt": "...",
+    "scoreboard": { "totalRuns": 142, "totalWickets": 3, "overs": "17.3", "runRate": 8.11, "extras": 6 },
+    "match": { "id": "demo", "status": "live", "currentInnings": 1, "targetRuns": null }
+  }
+  ```
 
 ---
 
-## 2. Planned WebSocket Architecture
+## 2. Race-Free Reconnection & Replay Flow
 
-- **Endpoint**: Configured via `VITE_WS_URL` (`ws://localhost:4000` in dev, `wss://` in prod).
-- **Core Responsibilities**:
-  - Real-time ball-by-ball score broadcasting.
-  - Live fan chat broadcasting (after server-side moderation & rate limiting).
-  - Sequence-numbered events and missed-event replay on reconnection (planned).
-- **Security Controls**:
-  - Validate connection parameters, `Origin` header (`CLIENT_URL`), and match IDs.
-  - Authenticate connections via JWT where required; restrict protected events.
-  - Validate incoming message schemas and enforce message-size and connection limits.
-  - Implement heartbeat (`ping`/`pong`) and disconnected-client cleanup.
-  - Never broadcast private user information.
-  - Preserve the required ball message contract.
+```mermaid
+sequenceDiagram
+    participant C as React Client (useMatchSocket)
+    participant WS as Match WebSocket Server
+    participant DB as PostgreSQL (Prisma)
+
+    C->>WS: Upgrade /ws?matchId=demo&since=100
+    WS->>WS: Validate origin, matchId, since, JWT, connection limit
+    WS->>WS: Subscribe client to room (mode = "replaying", buffer = [])
+    WS->>DB: SELECT balls WHERE sequenceNumber > 100 ORDER BY sequenceNumber ASC
+    Note over WS: Live ball 104 committed & broadcast -> pushed into client.buffer
+    DB-->>WS: Returns balls [101, 102, 103, 104]
+    WS->>C: Send 101, 102, 103, 104 (lastSentSeq = 104)
+    WS->>WS: Drain buffer (skip seq <= 104, send > 104), set mode = "live"
+    WS->>C: Future live balls 105, 106... streamed directly
+```
+
+### Why This Prevents Duplicates & Gaps
+1. **Subscribe first** before awaiting the database query so no live ball committed during replay is lost.
+2. **Buffer live events** while `mode === 'replaying'`.
+3. **Replay history** from PostgreSQL (`sequenceNumber > since`).
+4. **Drain buffer atomically** in ascending `seq` order, skipping any `seq <= client.lastSentSeq`, then switch `mode = 'live'`.
 
 ---
 
-## 3. Pending Decisions
+## 3. Security & Lifecycle Controls
 
-- Exact WebSocket event names and payload schemas (especially the required ball message contract) from the problem statement.
-- Reconnection replay mechanism (sequence-number catch-up via WS or REST).
+- **Origin Check**: Browser `Origin` header must match `FRONTEND_URL` (`403` otherwise).
+- **JWT Verification**: Invalid or expired tokens are rejected on upgrade (`401`). `WS_REQUIRE_AUTH=true` enforces mandatory JWTs for all connections.
+- **Input Validation**: `matchId` (1–100 chars, must exist in DB) and `since` (non-negative integer) validated before upgrade.
+- **Limits & Heartbeat**: `maxPayload: 16KB`, `WS_MAX_CONNECTIONS` (default `500`), per-client incoming message rate limit (`20` msgs / `10s`), and `WS_HEARTBEAT_INTERVAL_MS` (`30000ms`) ping/pong cleanup.

@@ -90,10 +90,15 @@ export async function getBallsSince(matchId, sinceSeq = 0, db = prisma) {
  * Guarantees strictly increasing, duplicate-free sequence numbers across innings
  * and updates innings/match state (including innings transitions).
  */
-export async function recordNextBall(matchId, outcomeOverride = null, db = prisma) {
+export async function recordNextBall(
+  matchId,
+  outcomeOverride = null,
+  db = prisma,
+  onBallCommitted = null
+) {
   const outcome = outcomeOverride ?? generateRealisticOutcome();
 
-  return db.$transaction(async (tx) => {
+  const result = await db.$transaction(async (tx) => {
     // Acquire a row-level lock on the match in PostgreSQL so concurrent
     // simulator ticks or admin simulate calls serialize cleanly on sequenceNumber.
     if (typeof tx.$executeRaw === 'function') {
@@ -265,11 +270,22 @@ export async function recordNextBall(matchId, outcomeOverride = null, db = prism
       match: updatedMatch,
     };
   });
+
+  if (typeof onBallCommitted === 'function') {
+    onBallCommitted(result);
+  }
+
+  return result;
 }
 
 /**
  * Service layer for admin-controlled simulation (`POST /api/matches/:id/simulate`).
  */
-export async function simulateStep(matchId, outcomeOverride = null, db = prisma) {
-  return recordNextBall(matchId, outcomeOverride, db);
+export async function simulateStep(
+  matchId,
+  outcomeOverride = null,
+  db = prisma,
+  onBallCommitted = null
+) {
+  return recordNextBall(matchId, outcomeOverride, db, onBallCommitted);
 }

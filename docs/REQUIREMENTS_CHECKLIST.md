@@ -50,7 +50,16 @@
 - [x] Unit & integration tests (`scoringEngine.test.js` 6/6, `matches.test.js` 5/5 against live PostgreSQL)
 - [x] Phase 3 review & hardening completed (`SELECT ... FOR UPDATE` row lock on `matches` in `recordNextBall`, live server + demo simulator smoke test verified)
 
+## Phase 4 — Real-Time WebSocket System
+- [x] Native `ws` WebSocket server at `/ws?matchId=<id>&since=<seq>` (`backend/src/websocket/matchSocket.js`)
+- [x] Upgrade validation (Origin, `matchId`, `since`, JWT verification, `WS_MAX_CONNECTIONS`), message size/rate limits, and ping/pong heartbeat cleanup
+- [x] DB commit before broadcast (`recordNextBall` `onBallCommitted` hook in `match.service.js`, `server.js`, `app.js`)
+- [x] `{ "type": "ball", "seq": ..., ...ballData }` JSON broadcast contract without waiting for AI
+- [x] Race-free subscribe-first -> buffer-live -> replay-history -> drain-buffer reconnection replay
+- [x] Reusable React `useMatchSocket` hook (`frontend/src/hooks/useMatchSocket.js`) with sequence tracking, deduplication, auto-reconnect, and unmount cleanup
+- [x] Live Scoreboard UI (`frontend/src/components/match/LiveScoreboard.jsx`) displaying runs, wickets, overs, run rate, extras, and recent deliveries
+- [x] Automated WebSocket tests (`backend/tests/websocket.test.js`: validation/auth, single client, 50 simultaneous clients < 1s, reconnection replay, ball arriving during replay, cleanup)
+
 ## Upcoming Phases (Not Yet Implemented)
-- [ ] Phase 4: Native WebSocket (`ws`) broadcasting & reconnection replay
 - [ ] Phase 5: Fan predictions & moderated chat
 - [ ] Phase 6: Grounded Gemini AI integration
