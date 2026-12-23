@@ -131,6 +131,16 @@ Key principles:
 
 ## 10. Phase Audit Log
 
+### Phase 7 — AI Commentary, Ask the Match & AI Guardrails
+- **Scope**: `ai.service.js`, `ai.validator.js`, `ai.controller.js`, `match.routes.js` (`POST /api/matches/:id/ask`), `server.js`, `AskMatchPanel.jsx`.
+- **Checks Performed**:
+  - Verified `GEMINI_API_KEY` stays strictly server-side and is never returned or logged.
+  - Verified `askMatchQuestion()` blocks prompt-injection patterns (`ignore previous instructions`, SQL keywords, env/secret probing), wraps user input in `USER_QUESTION_START`/`USER_QUESTION_END` delimiters, and refuses unstored player-level questions.
+  - Verified all match stats are computed in backend PostgreSQL queries (`computeMatchFacts`), never by the LLM.
+  - Verified async ball commentary never blocks live scoring or WebSocket `{ type: "ball", ... }` delivery, and fails safely on AI provider errors/timeouts.
+- **Vulnerabilities Found**: None in Phase 7 scope.
+- **Runtime / Automated Tests**: `cd backend && npm test` — **41/41 passed** (`tests/ai.test.js` 4/4); `cd frontend && npm run build` passed.
+
 ### Phase 6 — Real-Time Fan Chat & AI Moderation
 - **Scope**: `moderation.service.js`, `chat.service.js`, `chat.validator.js`, `rateLimit.js` (`createUserChatRateLimiter`), `matchSocket.js` (`broadcastChat`), `ChatPanel.jsx`.
 - **Checks Performed**:

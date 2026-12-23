@@ -4,6 +4,28 @@ Chronological record of every development phase, architectural decision, change,
 
 ---
 
+## 2026-12-23 — Phase 7: AI Commentary, Ask the Match & AI Guardrails
+
+### Phase & Goal
+- Implement non-blocking async AI ball commentary, grounded `POST /api/matches/:id/ask`, anti-hallucination/prompt-injection guardrails, and frontend `AskMatchPanel`.
+
+### Changes Made
+- **Backend**:
+  - `src/services/ai.service.js`: Implemented `generateBallCommentary()`, `createAsyncBallCommentaryHandler()`, `computeMatchFacts()`, `answerFromFacts()`, and `askMatchQuestion()`.
+  - `src/validators/ai.validator.js`, `src/controllers/ai.controller.js`, `src/routes/match.routes.js`: Added `POST /api/matches/:id/ask`.
+  - `src/websocket/matchSocket.js` & `src/server.js`: Added `broadcastCommentary()` (`{ type: "commentary", ... }`) fired asynchronously after `broadcastBall()` without blocking live scoring.
+- **Frontend**:
+  - `src/services/api.js`: Added `askMatchQuestion()`.
+  - `src/hooks/useMatchSocket.js`: Handled `{ type: "commentary", ... }` events to update ball commentary live.
+  - `src/components/ai/AskMatchPanel.jsx` & `src/pages/MatchCentrePage.jsx`: Built Ask the Match UI (suggested questions, input, loading, error, empty state) and AI badge in commentary feed.
+- **Tests**: Added `backend/tests/ai.test.js` (4 tests).
+
+### Tests Performed
+- `cd backend && npm test` — **41/41 passed**.
+- `cd frontend && npm run build` — Passed (`42 modules transformed`).
+
+---
+
 ## 2026-12-23 — Phase 6: Real-Time Fan Chat & AI Moderation
 
 ### Phase & Goal

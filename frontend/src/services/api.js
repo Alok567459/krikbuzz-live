@@ -150,3 +150,53 @@ export async function postChatMessage(matchId, text, token) {
   );
   return parseJsonResponse(response, 'Failed to send chat message');
 }
+
+/**
+ * Asks a grounded AI question about the match.
+ */
+export async function askMatchQuestion(matchId, question) {
+  const response = await fetch(
+    `${API_BASE_URL}/matches/${encodeURIComponent(matchId)}/ask`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({ question }),
+    }
+  );
+  return parseJsonResponse(response, 'Failed to get AI answer');
+}
+
+/**
+ * Admin-only: Triggers a simulated ball delivery on a match.
+ */
+export async function simulateMatchBall(matchId, payload, token) {
+  const response = await fetch(
+    `${API_BASE_URL}/matches/${encodeURIComponent(matchId)}/simulate`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload ?? {}),
+    }
+  );
+  return parseJsonResponse(response, 'Failed to simulate delivery');
+}
+
+/**
+ * Admin-only: Verifies server-side admin RBAC status.
+ */
+export async function fetchAdminStatus(token) {
+  const response = await fetch(`${API_BASE_URL}/admin/status`, {
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  return parseJsonResponse(response, 'Admin verification failed');
+}

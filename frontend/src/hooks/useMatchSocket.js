@@ -154,6 +154,14 @@ export function useMatchSocket(
           const data = JSON.parse(msgEvent.data);
           if (data?.type === 'ball') {
             handleBallEvent(data);
+          } else if (data?.type === 'commentary' && data?.seq != null) {
+            setBalls((prev) =>
+              prev.map((b) =>
+                (b.seq ?? b.sequenceNumber) === data.seq
+                  ? { ...b, commentary: data.commentary, isAiCommentary: true }
+                  : b
+              )
+            );
           } else if (data?.type === 'chat' && data?.id) {
             if (!seenChatIdsRef.current.has(data.id)) {
               seenChatIdsRef.current.add(data.id);

@@ -189,6 +189,21 @@ export function attachMatchWebSocketServer(
     }
   }
 
+  /**
+   * Broadcasts an asynchronous AI ball commentary update to all clients in `matchId`.
+   */
+  function broadcastCommentary(commentaryEvent) {
+    const room = rooms.get(commentaryEvent.matchId);
+    if (!room || room.size === 0) return;
+
+    const serialized = JSON.stringify(commentaryEvent);
+    for (const clientState of room) {
+      if (clientState.ws.readyState === WebSocket.OPEN) {
+        clientState.ws.send(serialized);
+      }
+    }
+  }
+
   async function handleUpgrade(req, socket, head) {
     let url;
     try {
@@ -415,6 +430,7 @@ export function attachMatchWebSocketServer(
     wss,
     broadcastBall,
     broadcastChat,
+    broadcastCommentary,
     close,
     getStats: () => ({
       totalConnections,

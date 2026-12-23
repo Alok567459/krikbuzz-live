@@ -16,6 +16,11 @@
 
 ## 2. Test Execution Log
 
+### Phase 7 — 2026-12-23
+- **Backend Unit & Integration (`cd backend && npm test`)**: **41/41 tests passed** across 8 test files:
+  - `tests/health.test.js` (2/2), `tests/auth.test.js` (11/11), `tests/scoringEngine.test.js` (6/6), `tests/matches.test.js` (5/5), `tests/websocket.test.js` (5/5), `tests/predictions.test.js` (4/4), `tests/chat.test.js` (4/4), and `tests/ai.test.js` (4/4: normal commentary + AI failure fallback, non-blocking `< 100ms` WS ball broadcast before async commentary event, grounded Q&A for wickets/run-rate/last-over/sixes, and refusal of top-scorer/unavailable data/prompt injection/empty/404).
+- **Frontend Production Build (`cd frontend && npm run build`)**: Passed (`42 modules transformed`).
+
 ### Phase 6 — 2026-12-23
 - **Backend Unit & Integration (`cd backend && npm test`)**: **37/37 tests passed** across 7 test files:
   - `tests/health.test.js` (2/2), `tests/auth.test.js` (11/11), `tests/scoringEngine.test.js` (6/6), `tests/matches.test.js` (5/5), `tests/websocket.test.js` (5/5), `tests/predictions.test.js` (4/4), and `tests/chat.test.js` (4/4: auth/validation, persistence + history + WS chat broadcast, 422 abusive rejection + Gemini mock + safe fallback, and 8-way concurrent 5/10s rate limit).

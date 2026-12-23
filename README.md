@@ -1,6 +1,6 @@
 # Krikbuzz Live – A Real-Time Cricket Match Centre with AI
 
-> **Current Phase**: Phase 6 – Real-Time Fan Chat & AI Moderation (Completed)
+> **Current Phase**: Phase 7 – AI Commentary, Ask the Match & AI Guardrails (Completed)
 
 ## 1. Project Overview & Problem Statement
 
@@ -17,11 +17,12 @@
 - **Real-Time WebSockets & Live Scoreboard**: Native `ws` server at `/ws?matchId=<id>&since=<seq>` with race-free missed-ball replay, heartbeat cleanup, React `useMatchSocket` hook, and live `LiveScoreboard` UI (runs, wickets, overs, run rate, extras, recent deliveries).
 - **Predictions & Leaderboard**: `POST /api/matches/:id/predictions`, `GET /api/matches/:id/predictions/me`, `GET /api/matches/:id/leaderboard`, atomic over-start locking, over-completion scoring (`10` / `3` / `0` pts), and frontend `AuthBar`, `PredictionsPanel`, and `LeaderboardPanel`.
 - **Real-Time Fan Chat & AI Moderation**: `POST /api/matches/:id/chat`, `GET /api/matches/:id/chat`, atomic 5-msg/10s per-user rate limiting, `moderation.service.js` (local filter + server-side Gemini moderation with HTTP `422` & safe fallback), WebSocket `{ type: "chat" }` broadcasting, and frontend `ChatPanel`.
+- **AI Commentary & Ask the Match**: Non-blocking async ball commentary (`{ type: "commentary" }`), grounded `POST /api/matches/:id/ask` backed by PostgreSQL `computeMatchFacts()`, anti-hallucination & prompt-injection guardrails, and frontend `AskMatchPanel`.
 - **Frontend Foundation**: React + Vite + Tailwind CSS responsive shell with Header, Navigation, Match Centre, reusable UI components (`Card`, `Badge`, `Button`, `LoadingState`, `EmptyState`, `ErrorState`), and live backend health status indicator.
 - **Security & Documentation**: `.gitignore`, `.env.example` templates, startup env validation, [docs/SECURITY.md](docs/SECURITY.md), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), and [docs/REQUIREMENTS_CHECKLIST.md](docs/REQUIREMENTS_CHECKLIST.md).
 
-### Planned (Upcoming Phases)
-- Grounded AI match commentary/insights via Google Gemini API.
+### Planned (Optional / Future)
+- Redis Pub/Sub & distributed rate limiting for multi-instance horizontal scaling.
 
 ## 3. Technology Stack
 

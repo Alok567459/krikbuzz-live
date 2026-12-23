@@ -51,8 +51,14 @@
 - **`GET /api/matches/:id/chat?limit=50`** (Public)
   - Response `200 OK`: `{ "messages": [ ... ] }` (chronological ascending order).
 
+### Grounded AI — Ask the Match
+- **`POST /api/matches/:id/ask`** (Public)
+  - Request: `{ "question": "What is the current score?" }` (1–300 chars)
+  - Response `200 OK`: `{ "answer": "..." }`
+  - Errors: `400` (empty/invalid question), `404` (match not found).
+
 ---
 
 ## 2. Planned Endpoints (Upcoming Phases)
 
-- AI match insights & grounded commentary endpoints
+- Optional Redis horizontal scaling (Pub/Sub & distributed rate limiting)

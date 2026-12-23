@@ -21,6 +21,7 @@ import { getBallsSince, listMatches, simulateStep } from './services/match.servi
  *   userRepo?: object,
  *   matchService?: object,
  *   chatService?: object,
+ *   aiService?: object,
  *   onBallCommitted?: (result: object) => void,
  *   onChatCommitted?: (chatDto: object) => void,
  *   authRateLimitMax?: number,
@@ -90,7 +91,7 @@ export function createApp(config) {
       onChatCommitted: config.onChatCommitted,
     });
 
-  // Match, Ball, Prediction & Chat routes
+  // Match, Ball, Prediction, Chat & AI routes
   app.use(
     '/api/matches',
     createMatchRoutes({
@@ -98,6 +99,7 @@ export function createApp(config) {
       requireAdmin: requireRole('admin'),
       matchService: config.matchService ?? defaultMatchService,
       chatService: defaultChatService,
+      aiService: config.aiService,
     })
   );
 

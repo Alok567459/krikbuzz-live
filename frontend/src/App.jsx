@@ -1,45 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ProtectedRoute } from './components/auth/ProtectedRoute.jsx';
 import { Layout } from './components/layout/Layout.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
 import { useMatchSocket } from './hooks/useMatchSocket.js';
+import { AdminPage } from './pages/AdminPage.jsx';
+import { DashboardPage } from './pages/DashboardPage.jsx';
+import { LoginPage } from './pages/LoginPage.jsx';
 import { MatchCentrePage } from './pages/MatchCentrePage.jsx';
+import { ProfilePage } from './pages/ProfilePage.jsx';
+import { SignupPage } from './pages/SignupPage.jsx';
 import { fetchHealth, fetchMatches } from './services/api.js';
 
-const AUTH_STORAGE_KEY = 'krikbuzz_auth';
-
-function loadStoredAuth() {
-  try {
-    const raw = localStorage.getItem(AUTH_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-export default function App() {
-  const [activeTab, setActiveTab] = useState('match-centre');
+function AppRoutes() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [apiStatus, setApiStatus] = useState('checking');
-  const [activeMatch, setActiveMatch] = useState(null);
-  const [auth, setAuth] = useState(loadStoredAuth);
-
-  const handleAuthSuccess = useCallback((authData) => {
-    setAuth(authData);
-    try {
-      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authData));
-    } catch {
-      // ignore storage quota errors
-    }
-  }, []);
-
-  const handleLogout = useCallback(() => {
-    setAuth(null);
-    try {
-      localStorage.removeItem(AUTH_STORAGE_KEY);
-    } catch {
-      // ignore
-    }
-  }, []);
+  const [matches, setMatches] = useState([]);
 
   const loadInitialData = useCallback(async () => {
     setLoading(true);
@@ -54,9 +31,7 @@ export default function App() {
       setApiStatus('ok');
 
       const matchesData = await fetchMatches();
-      const matches = matchesData?.matches ?? [];
-      const demoOrFirst = matches.find((m) => m.id === 'demo') || matches[0] || null;
-      setActiveMatch(demoOrFirst);
+      setMatches(matchesData?.matches ?? []);
     } catch (err) {
       setApiStatus('error');
       setError(err instanceof Error ? err.message : 'Failed to reach backend API');
@@ -68,6 +43,11 @@ export default function App() {
   useEffect(() => {
     loadInitialData();
   }, [loadInitialData]);
+
+  const activeMatch = useMemo(
+    () => matches.find((m) => m.id === 'demo') || matches[0] || null,
+    [matches]
+  );
 
   const initialScoreboard = useMemo(() => {
     if (!activeMatch?.innings?.length) return null;
@@ -87,23 +67,71 @@ export default function App() {
   } = useMatchSocket(activeMatch?.id, { initialSeq: 0, initialScoreboard });
 
   return (
-    <Layout activeTab={activeTab} onSelectTab={setActiveTab} apiStatus={apiStatus}>
-      <MatchCentrePage
-        activeTab={activeTab}
-        loading={loading}
-        error={error}
-        onRetry={loadInitialData}
-        match={activeMatch}
-        scoreboard={scoreboard}
-        balls={balls}
-        chatEvents={chatEvents}
-        wsStatus={wsStatus}
-        wsError={wsError}
-        lastSeq={lastSeq}
-        auth={auth}
-        onAuthSuccess={handleAuthSuccess}
-        onLogout={handleLogout}
-      />
+    <Layout apiStatus={apiStatus}>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <DashboardPage
+              loading={loading}
+              error={error}
+              onRetry={loadInitialData}
+              matches={matches}
+              activeMatch={activeMatch}
+              scoreboard={scoreboard}
+              balls={balls}
+              wsStatus={wsStatus}
+              lastSeq={lastSeq}
+            />
+          }
+        />
+        <Route
+          path="/matches/:id"
+          element={
+            <MatchCentrePage
+              loading={loading}
+              error={error}
+              onRetry={loadInitialData}
+              matches={matches}
+              scoreboard={scoreboard}
+              balls={balls}
+              chatEvents={chatEvents}
+              wsStatus={wsStatus}
+              wsError={wsError}
+              lastSeq={lastSeq}
+            />
+          }
+        />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute requiredRole="admin">
+              <AdminPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </Layout>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </AuthProvider>
   );
 }

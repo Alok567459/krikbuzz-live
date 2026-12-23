@@ -2,6 +2,7 @@ import http from 'node:http';
 import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
 import { prisma } from './db/prisma.js';
+import { createAsyncBallCommentaryHandler } from './services/ai.service.js';
 import { createChatService } from './services/chat.service.js';
 import { recordNextBall } from './services/match.service.js';
 import { startDemoSimulator, stopDemoSimulator } from './simulator/demoSimulator.js';
@@ -10,10 +11,22 @@ import { attachMatchWebSocketServer, formatBallEvent } from './websocket/matchSo
 const env = loadEnv();
 
 let wsServer = null;
+
+const handleBallCommentary = createAsyncBallCommentaryHandler({
+  db: prisma,
+  onCommentaryReady: (commentaryEvent) => {
+    if (wsServer) {
+      wsServer.broadcastCommentary(commentaryEvent);
+    }
+  },
+});
+
 const onBallCommitted = (result) => {
   if (wsServer) {
     wsServer.broadcastBall(formatBallEvent(result));
   }
+  // Fire-and-forget async AI commentary: never blocks live scoring or WS delivery
+  void handleBallCommentary(result.ball);
 };
 
 const onChatCommitted = (chatDto) => {

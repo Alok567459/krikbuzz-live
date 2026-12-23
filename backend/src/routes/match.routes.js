@@ -1,8 +1,10 @@
 import { Router } from 'express';
+import { createAiController } from '../controllers/ai.controller.js';
 import { createChatController } from '../controllers/chat.controller.js';
 import { createMatchController } from '../controllers/match.controller.js';
 import { createPredictionController } from '../controllers/prediction.controller.js';
 import { validateRequest } from '../middleware/validate.js';
+import { askMatchSchema } from '../validators/ai.validator.js';
 import { createChatSchema, getChatHistorySchema } from '../validators/chat.validator.js';
 import { getBallsSchema, simulateBallSchema } from '../validators/match.validator.js';
 import {
@@ -11,7 +13,7 @@ import {
 } from '../validators/prediction.validator.js';
 
 /**
- * Creates match, ball, prediction, leaderboard, and chat routes mounted at /api/matches.
+ * Creates match, ball, prediction, leaderboard, chat, and AI routes mounted at /api/matches.
  */
 export function createMatchRoutes({
   authMiddleware,
@@ -19,11 +21,13 @@ export function createMatchRoutes({
   matchService,
   predictionService,
   chatService,
+  aiService,
 }) {
   const router = Router();
   const controller = createMatchController({ matchService });
   const predictionController = createPredictionController({ predictionService });
   const chatController = chatService ? createChatController({ chatService }) : null;
+  const aiController = createAiController({ aiService });
 
   router.get('/', controller.list);
   router.get('/:id/balls', validateRequest(getBallsSchema), controller.getBalls);
@@ -62,6 +66,8 @@ export function createMatchRoutes({
       chatController.create
     );
   }
+
+  router.post('/:id/ask', validateRequest(askMatchSchema), aiController.ask);
 
   return router;
 }

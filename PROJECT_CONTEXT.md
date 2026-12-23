@@ -1,7 +1,7 @@
 # PROJECT_CONTEXT.md — Krikbuzz Live
 
 > **Purpose**: Concise, always-current snapshot of **Krikbuzz Live – A Real-Time Cricket Match Centre with AI** for future AI sessions and contributors.
-> **Last Updated**: 2026-12-23 (Phase 6 Completed)
+> **Last Updated**: 2026-12-23 (Phase 7 Completed)
 
 ---
 
@@ -15,32 +15,35 @@
   - **Phase 4**: Native `ws` WebSocket server (`/ws?matchId=<id>&since=<seq>`), race-free subscribe-first/buffer/replay/drain-buffer, heartbeat & limits, React `useMatchSocket` hook, and live `LiveScoreboard` UI.
   - **Phase 5**: Over-runs predictions (`0-5`, `6-10`, `11+`), `POST /api/matches/:id/predictions`, `GET /api/matches/:id/predictions/me`, `GET /api/matches/:id/leaderboard`, atomic over-start locking and over-end scoring (10/3/0 pts), `demo` cycle tracking, and frontend `AuthBar`, `PredictionsPanel`, and `LeaderboardPanel`.
   - **Phase 6**: Match-specific fan chat (`POST /api/matches/:id/chat`, `GET /api/matches/:id/chat`), atomic 5-msg/10s per-user rate limiter, dedicated AI moderation service (`moderation.service.js`, HTTP 422, safe fallback), WebSocket `{ type: 'chat' }` broadcasting, and frontend `ChatPanel`.
-- **Not Yet Implemented**: Grounded Gemini AI match commentary & Q&A insights (Phase 7).
+  - **Phase 7**: Async non-blocking AI ball commentary (`ai.service.js`, `{ type: 'commentary' }` WS event), grounded `POST /api/matches/:id/ask`, anti-hallucination & prompt-injection guardrails, and frontend `AskMatchPanel`.
+- **Not Yet Implemented**: Optional Redis horizontal scaling & production deployment hardening.
 
 ---
 
 ## 2. Current Technology Stack
 
 - **Frontend**: React 18 + Vite 6 + Tailwind CSS 3 (JavaScript, ESM).
-- **Backend**: Node.js 20 + Express 4 (ESM), Prisma 6 + PostgreSQL (`krikbuzz`), `bcryptjs`, `jsonwebtoken`, Zod, Helmet, `cors`, `express-rate-limit`, `dotenv`.
-- **Testing**: Vitest + Supertest (`24/24` tests passing across 4 suites).
-- **Planned**: `ws` (WebSockets), `@google/genai` (Gemini), Redis (for horizontal scaling).
+- **Backend**: Node.js 20 + Express 4 (ESM), Prisma 6 + PostgreSQL (`krikbuzz`), `ws` (WebSockets), `bcryptjs`, `jsonwebtoken`, Zod, Helmet, `cors`, `express-rate-limit`, `dotenv`, Gemini REST API (`gemini-2.0-flash` with deterministic fallback).
+- **Testing**: Vitest + Supertest (`41/41` tests passing across 8 suites).
+- **Optional / Planned**: Redis (for multi-instance Pub/Sub & distributed rate limiting).
 
 ---
 
 ## 3. Actual Project Architecture
 
 - **Backend (`backend/`)**:
-  - `src/config/env.js`: Fail-fast Zod validation of `NODE_ENV`, `PORT`, `FRONTEND_URL`, `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `SIMULATOR_INTERVAL_MS`, `GEMINI_API_KEY`.
+  - `src/config/env.js`: Fail-fast Zod validation of `NODE_ENV`, `PORT`, `FRONTEND_URL`, `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `SIMULATOR_INTERVAL_MS`, `WS_REQUIRE_AUTH`, `WS_HEARTBEAT_INTERVAL_MS`, `WS_MAX_CONNECTIONS`, `GEMINI_API_KEY`.
   - `src/app.js`: Express app with Helmet, strict `FRONTEND_URL` CORS, global rate limiter (200 req / 15 min), `100kb` body limits, `/api/health`, `/api/auth`, `/api/matches`, `/api/admin/status`, 404 handler, and centralized `errorHandler`.
-  - `src/server.js`: Starts HTTP server, auto-starts singleton `demoSimulator`, handles `SIGINT`/`SIGTERM` (stops simulator + disconnects Prisma).
+  - `src/server.js`: Starts HTTP server, attaches `matchSocket` (`/ws`), auto-starts singleton `demoSimulator`, fires async AI ball commentary, and handles `SIGINT`/`SIGTERM` (stops simulator, closes WS, disconnects Prisma).
   - `src/db/prisma.js`: Shared `PrismaClient` singleton.
-  - `src/middleware/`: `auth.js` (`authenticate`, `requireRole`), `validate.js` (`validateRequest`), `rateLimit.js` (`createAuthRateLimiter`), `errorHandler.js`.
-  - `src/services/`: `auth.service.js`, `scoringEngine.js`, `match.service.js`.
+  - `src/middleware/`: `auth.js` (`authenticate`, `requireRole`), `validate.js` (`validateRequest`), `rateLimit.js` (`createAuthRateLimiter`, `createUserChatRateLimiter`), `errorHandler.js`.
+  - `src/services/`: `auth.service.js`, `scoringEngine.js`, `match.service.js`, `prediction.service.js`, `moderation.service.js`, `chat.service.js`, `ai.service.js`.
   - `src/simulator/demoSimulator.js`: Singleton `demo` match ball simulator.
+  - `src/websocket/matchSocket.js`: Native `ws` server with origin/JWT/matchId/since validation, heartbeat, and race-free replay.
 - **Frontend (`frontend/`)**:
-  - `src/services/api.js`: Calls `${VITE_API_URL}/health`.
-  - `src/App.jsx` & `src/pages/MatchCentrePage.jsx`: Checks backend health on load, renders `LoadingState` / `ErrorState` / `EmptyState`, and displays the responsive `Layout`, `Header`, and `ScoreboardPlaceholder`.
+  - `src/services/api.js`: REST client for health, auth, matches, balls, predictions, leaderboard, chat, and Ask the Match.
+  - `src/hooks/useMatchSocket.js`: Sequence-aware WebSocket hook with auto-reconnect, deduplication, live commentary updates, and chat events.
+  - `src/App.jsx` & `src/pages/MatchCentrePage.jsx`: Live Match Centre, Predictions, Leaderboard, Fan Chat, and AI Insights (`AskMatchPanel`).
 
 ---
 
@@ -53,23 +56,30 @@
   - `GET /api/admin/status` → `200` `{ status: "ok", role: "admin" }` (admin JWT required)
   - `GET /api/matches` → `200` `{ matches: [...] }`
   - `GET /api/matches/:id/balls?since=<seq>` → `200` `{ balls: [...] }` (ascending `sequenceNumber > since`)
-  - `POST /api/matches/:id/simulate` → `201` `{ ball, innings, match }` (admin JWT required)
+  - `POST /api/matches/:id/simulate` → `201` `{ ball, innings, match, predictionScoredCount }` (admin JWT required)
+  - `POST /api/matches/:id/predictions` → `201` `{ prediction }` (JWT required)
+  - `GET /api/matches/:id/predictions/me` → `200` `{ predictions: [...] }` (JWT required)
+  - `GET /api/matches/:id/leaderboard` → `200` `{ leaderboard: [...] }`
+  - `POST /api/matches/:id/chat` → `201` `{ message }` (JWT required, 5 msgs/10s, AI moderation `422`)
+  - `GET /api/matches/:id/chat?limit=50` → `200` `{ messages: [...] }`
+  - `POST /api/matches/:id/ask` → `200` `{ answer }`
+- **WebSocket**: `/ws?matchId=<id>&since=<seq>` (broadcasts `{ type: 'ball', seq, ... }`, `{ type: 'chat', ... }`, `{ type: 'commentary', ... }`).
 - **Database (`backend/prisma/schema.prisma`)**:
-  - Models: `User`, `Match`, `Innings`, `Ball` (`@@unique([matchId, sequenceNumber])`), `Prediction` (`@@unique([userId, matchId, inningsNumber, overNumber, predictionType])`), `ChatMessage`.
-  - Migrations applied: `20261222000000_init_auth`, `20261222150000_cricket_models`.
+  - Models: `User`, `Match` (`cycle`, `currentCycleStartSeq`), `Innings`, `Ball` (`@@unique([matchId, sequenceNumber])`), `Prediction` (`@@unique([userId, matchId, cycle, inningsNumber, overNumber, predictionType])`), `ChatMessage`.
+  - Migrations applied: `20261222000000_init_auth`, `20261222150000_cricket_models`, `20261223143000_demo_prediction_cycle`.
 
 ---
 
 ## 5. Important Environment Configuration Names
 
-- **Backend (`backend/.env`)**: `NODE_ENV`, `PORT`, `FRONTEND_URL`, `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `SIMULATOR_INTERVAL_MS`, `GEMINI_API_KEY`, optional `ADMIN_NAME` / `ADMIN_EMAIL` / `ADMIN_PASSWORD` (for `npm run prisma:seed`).
+- **Backend (`backend/.env`)**: `NODE_ENV`, `PORT`, `FRONTEND_URL`, `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `SIMULATOR_INTERVAL_MS`, `WS_REQUIRE_AUTH`, `WS_HEARTBEAT_INTERVAL_MS`, `WS_MAX_CONNECTIONS`, `GEMINI_API_KEY`, optional `ADMIN_NAME` / `ADMIN_EMAIL` / `ADMIN_PASSWORD` (for `npm run prisma:seed`).
 - **Frontend (`frontend/.env`)**: `VITE_API_URL`, `VITE_WS_URL`.
 
 ---
 
 ## 6. Next Development Tasks & Critical Constraints
 
-- **Next**: Phase 4 — Native WebSocket (`ws`) broadcasting & reconnection replay (awaiting Phase 4 specification / exact WebSocket contract).
+- **Next**: Optional Redis horizontal scaling & production deployment hardening (or Detailed Scorecard tab / Admin UI if desired).
 - **Critical Constraints**:
   1. Never break the original Krikbuzz Live API or WebSocket ball message contract.
   2. Never trust client-supplied user IDs, roles, or scoring authority.

@@ -79,5 +79,13 @@
 - [x] Frontend `ChatPanel` (`frontend/src/components/chat/ChatPanel.jsx`) with message list, input, sending indicator, moderation/rate-limit errors, connection badge, loading & empty states
 - [x] Tests (`backend/tests/chat.test.js` 4/4 passed: unauthenticated/validation, persistence & WS broadcast, 422 moderation & safe fallback, 8-way concurrent 5/10s rate limit)
 
+## Phase 7 — AI Commentary, Ask the Match & AI Guardrails
+- [x] Dedicated backend AI service (`backend/src/services/ai.service.js`) keeping `GEMINI_API_KEY` strictly server-side
+- [x] Async non-blocking AI ball commentary (`createAsyncBallCommentaryHandler`) grounded solely in stored `Ball` fields, persisted to `Ball.commentary`, and broadcast as `{ type: "commentary", ... }`
+- [x] `POST /api/matches/:id/ask` (`{ question }` → `{ answer }`) grounded in trusted PostgreSQL `computeMatchFacts()` queries
+- [x] Anti-hallucination & prompt-injection guardrails (refuses unavailable player/external data, blocks instruction overrides & SQL/secret probing, deterministic fallback on AI failure/timeout)
+- [x] Frontend `AskMatchPanel` (input, suggested questions, answer display, loading, error, empty state) & AI commentary badge in commentary feed
+- [x] Tests (`backend/tests/ai.test.js` 4/4 passed: normal commentary, provider failure fallback, non-blocking WS latency + separate commentary event, grounded Q&A, top-scorer/unavailable refusal, prompt injection, empty/404 validation)
+
 ## Upcoming Phases (Not Yet Implemented)
-- [ ] Phase 7: Grounded Gemini AI match commentary & Q&A insights
+- [ ] Optional: Redis horizontal scaling & production deployment hardening

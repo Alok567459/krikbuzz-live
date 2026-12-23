@@ -46,6 +46,16 @@
   }
   ```
 - **Authenticated WS Chat Send**: Clients connected with a valid JWT may also send `{ "type": "chat", "text": "..." }`, which passes through the same `chatService` rate limit (`5/10s`), AI moderation (`422`), PostgreSQL persistence, and room broadcast (returning `{ "type": "chat_error", "statusCode", "error" }` to the sender on rejection).
+- **Async AI Commentary Event** (sent separately after `{ "type": "ball", ... }` so live scoring is never delayed):
+  ```json
+  {
+    "type": "commentary",
+    "ballId": "...",
+    "matchId": "demo",
+    "seq": 105,
+    "commentary": "FOUR! Boundary hit through the covers."
+  }
+  ```
 
 ---
 
