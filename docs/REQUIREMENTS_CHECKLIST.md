@@ -70,5 +70,14 @@
 - [x] Tests (`backend/tests/predictions.test.js` 4/4 passed: boundaries, concurrent duplicate submissions, locking, scoring, innings transitions, leaderboard)
 - [x] Phase 5 review & demo-cycle fix completed (`20261223143000_demo_prediction_cycle` migration, `AuthBar` validation detail display, dev auth rate limit `100`)
 
+## Phase 6 — Real-Time Fan Chat & AI Moderation
+- [x] `POST /api/matches/:id/chat` (`{ text }`) with JWT auth & Zod validation (`1–500` chars)
+- [x] `GET /api/matches/:id/chat?limit=50` returning recent chat history in chronological order
+- [x] Atomic per-user rate limiter (`createUserChatRateLimiter`: max 5 messages per 10 seconds, works under concurrent requests)
+- [x] Dedicated moderation service (`backend/src/services/moderation.service.js`): local fast filter + server-side Gemini moderation with 3s timeout, safe fallback, prompt-injection delimiters, and HTTP `422` rejection
+- [x] WebSocket `{ type: "chat", ... }` broadcasting & authenticated WS chat send without breaking `{ type: "ball", ... }`
+- [x] Frontend `ChatPanel` (`frontend/src/components/chat/ChatPanel.jsx`) with message list, input, sending indicator, moderation/rate-limit errors, connection badge, loading & empty states
+- [x] Tests (`backend/tests/chat.test.js` 4/4 passed: unauthenticated/validation, persistence & WS broadcast, 422 moderation & safe fallback, 8-way concurrent 5/10s rate limit)
+
 ## Upcoming Phases (Not Yet Implemented)
-- [ ] Phase 6: Moderated fan chat & Grounded Gemini AI integration
+- [ ] Phase 7: Grounded Gemini AI match commentary & Q&A insights

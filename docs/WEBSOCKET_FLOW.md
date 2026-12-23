@@ -33,6 +33,20 @@
   }
   ```
 
+- **Chat Broadcast Message Contract** (preserves `{ "type": "ball", ... }` untouched):
+  ```json
+  {
+    "type": "chat",
+    "id": "...",
+    "matchId": "demo",
+    "userId": "...",
+    "userName": "Alok",
+    "text": "What a six!",
+    "createdAt": "..."
+  }
+  ```
+- **Authenticated WS Chat Send**: Clients connected with a valid JWT may also send `{ "type": "chat", "text": "..." }`, which passes through the same `chatService` rate limit (`5/10s`), AI moderation (`422`), PostgreSQL persistence, and room broadcast (returning `{ "type": "chat_error", "statusCode", "error" }` to the sender on rejection).
+
 ---
 
 ## 2. Race-Free Reconnection & Replay Flow

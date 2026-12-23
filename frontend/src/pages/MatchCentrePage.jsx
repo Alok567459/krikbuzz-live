@@ -1,4 +1,5 @@
 import { AuthBar } from '../components/auth/AuthBar.jsx';
+import { ChatPanel } from '../components/chat/ChatPanel.jsx';
 import { LiveScoreboard } from '../components/match/LiveScoreboard.jsx';
 import { LeaderboardPanel } from '../components/predictions/LeaderboardPanel.jsx';
 import { PredictionsPanel } from '../components/predictions/PredictionsPanel.jsx';
@@ -13,6 +14,7 @@ export function MatchCentrePage({
   match,
   scoreboard,
   balls,
+  chatEvents = [],
   wsStatus,
   wsError,
   lastSeq,
@@ -85,6 +87,8 @@ export function MatchCentrePage({
 
   return (
     <div className="space-y-6">
+      <AuthBar user={auth?.user} onAuthSuccess={onAuthSuccess} onLogout={onLogout} />
+
       {wsError ? (
         <div className="rounded-lg border border-amber-500/40 bg-amber-950/30 px-4 py-2 text-xs text-amber-200">
           {wsError} — automatic reconnection active (last seq: {lastSeq})
@@ -126,8 +130,15 @@ export function MatchCentrePage({
           )}
         </Card>
 
-        <LeaderboardPanel matchId={match.id} lastSeq={lastSeq} />
+        <ChatPanel
+          matchId={match.id}
+          token={auth?.token}
+          wsStatus={wsStatus}
+          liveChatEvents={chatEvents}
+        />
       </div>
+
+      <LeaderboardPanel matchId={match.id} lastSeq={lastSeq} />
     </div>
   );
 }

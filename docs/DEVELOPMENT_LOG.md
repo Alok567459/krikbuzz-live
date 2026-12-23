@@ -4,6 +4,29 @@ Chronological record of every development phase, architectural decision, change,
 
 ---
 
+## 2026-12-23 — Phase 6: Real-Time Fan Chat & AI Moderation
+
+### Phase & Goal
+- Implement match-specific real-time fan chat, atomic 5-msg/10s per-user rate limiting, dedicated AI/rule-based moderation (HTTP 422), WebSocket chat broadcasting, and frontend `ChatPanel`.
+
+### Changes Made
+- **Backend**:
+  - `src/middleware/rateLimit.js`: Added `createUserChatRateLimiter({ maxMessages: 5, windowMs: 10000 })`.
+  - `src/services/moderation.service.js`: Implemented `runLocalModeration()` and `moderateChatMessage()` (Gemini `gemini-2.0-flash` with 3s timeout & safe fallback).
+  - `src/validators/chat.validator.js`, `src/services/chat.service.js`, `src/controllers/chat.controller.js`, `src/routes/match.routes.js`: Added `POST /api/matches/:id/chat` and `GET /api/matches/:id/chat`.
+  - `src/websocket/matchSocket.js`, `src/app.js`, `src/server.js`: Added `broadcastChat()` (`{ type: 'chat', ... }`) and authenticated WS chat send.
+- **Frontend**:
+  - `src/services/api.js`: Added `fetchChatHistory()` and `postChatMessage()`, preserving HTTP `status` on errors.
+  - `src/hooks/useMatchSocket.js`: Added `chatEvents` stream with ID deduplication.
+  - `src/components/chat/ChatPanel.jsx` & `src/pages/MatchCentrePage.jsx`: Added live fan chat panel with sending, moderation, rate-limit, loading, empty, and connection states.
+- **Tests**: Added `backend/tests/chat.test.js` (4 tests).
+
+### Tests Performed
+- `cd backend && npm test` — **37/37 passed**.
+- `cd frontend && npm run build` — Passed (`41 modules transformed`).
+
+---
+
 ## 2026-12-23 — Phase 5: Match Predictions & Leaderboard
 
 ### Phase & Goal

@@ -3,9 +3,28 @@ import { WebSocket, WebSocketServer } from 'ws';
 import { z } from 'zod';
 import { prisma } from '../db/prisma.js';
 
-const clientMessageSchema = z.object({
-  type: z.enum(['ping']),
-});
+const clientMessageSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('ping') }),
+  z.object({
+    type: z.literal('chat'),
+    text: z.string().trim().min(1).max(500),
+  }),
+]);
+
+/**
+ * Formats a persisted chat message into the standard WS chat event.
+ */
+export function formatChatEvent(chatDto) {
+  return {
+    type: 'chat',
+    id: chatDto.id,
+    matchId: chatDto.matchId,
+    userId: chatDto.userId,
+    userName: chatDto.userName,
+    text: chatDto.text,
+    createdAt: chatDto.createdAt,
+  };
+}
 
 /**
  * Formats a persisted ball + innings + match snapshot into the standard WS ball event.
@@ -88,6 +107,7 @@ export function attachMatchWebSocketServer(
     maxConnections = 500,
     maxMessagesPerWindow = 20,
     messageWindowMs = 10000,
+    onChatMessage = null,
     findMatchById = (id) =>
       prisma.match.findUnique({ where: { id }, select: { id: true } }),
     getBallsSince = (matchId, sinceSeq) =>
@@ -150,6 +170,21 @@ export function attachMatchWebSocketServer(
         clientState.buffer.push({ seq: event.seq, serialized });
       } else {
         sendBallToClient(clientState, serialized, event.seq);
+      }
+    }
+  }
+
+  /**
+   * Broadcasts a moderated & persisted chat message to all clients in `matchId`.
+   */
+  function broadcastChat(chatDto) {
+    const room = rooms.get(chatDto.matchId);
+    if (!room || room.size === 0) return;
+
+    const serialized = JSON.stringify(formatChatEvent(chatDto));
+    for (const clientState of room) {
+      if (clientState.ws.readyState === WebSocket.OPEN) {
+        clientState.ws.send(serialized);
       }
     }
   }
@@ -255,7 +290,7 @@ export function attachMatchWebSocketServer(
       clientState.isAlive = true;
     });
 
-    ws.on('message', (raw) => {
+    ws.on('message', async (raw) => {
       const now = Date.now();
       if (now - clientState.msgWindowStart > messageWindowMs) {
         clientState.msgWindowStart = now;
@@ -276,6 +311,40 @@ export function attachMatchWebSocketServer(
         }
         if (validated.data.type === 'ping' && ws.readyState === WebSocket.OPEN) {
           ws.send(JSON.stringify({ type: 'pong' }));
+          return;
+        }
+        if (validated.data.type === 'chat') {
+          if (!clientState.user) {
+            if (ws.readyState === WebSocket.OPEN) {
+              ws.send(
+                JSON.stringify({
+                  type: 'chat_error',
+                  statusCode: 401,
+                  error: 'Authentication required to send chat messages',
+                })
+              );
+            }
+            return;
+          }
+          if (typeof onChatMessage === 'function') {
+            try {
+              await onChatMessage({
+                userId: clientState.user.id,
+                matchId: clientState.matchId,
+                text: validated.data.text,
+              });
+            } catch (err) {
+              if (ws.readyState === WebSocket.OPEN) {
+                ws.send(
+                  JSON.stringify({
+                    type: 'chat_error',
+                    statusCode: err?.statusCode ?? 400,
+                    error: err?.message ?? 'Failed to send chat message',
+                  })
+                );
+              }
+            }
+          }
         }
       } catch {
         ws.close(1008, 'Malformed JSON');
@@ -345,6 +414,7 @@ export function attachMatchWebSocketServer(
   return {
     wss,
     broadcastBall,
+    broadcastChat,
     close,
     getStats: () => ({
       totalConnections,

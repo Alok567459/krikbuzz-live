@@ -131,6 +131,16 @@ Key principles:
 
 ## 10. Phase Audit Log
 
+### Phase 6 — Real-Time Fan Chat & AI Moderation
+- **Scope**: `moderation.service.js`, `chat.service.js`, `chat.validator.js`, `rateLimit.js` (`createUserChatRateLimiter`), `matchSocket.js` (`broadcastChat`), `ChatPanel.jsx`.
+- **Checks Performed**:
+  - Verified `POST /api/matches/:id/chat` requires `authenticate()`, validates `text` (`1–500` chars) before rate-limiting/AI calls, and enforces `5` messages / `10s` per user atomically.
+  - Verified `moderateChatMessage()` isolates `GEMINI_API_KEY` on the server, wraps untrusted user text in delimiters, enforces a `3000ms` timeout, and fails safely when Gemini is unavailable.
+  - Verified abusive messages return HTTP `422` and are never persisted or broadcast.
+  - Verified `formatChatEvent()` never exposes `email` or `passwordHash`.
+- **Vulnerabilities Found**: None in Phase 6 scope.
+- **Runtime / Automated Tests**: `cd backend && npm test` — **37/37 passed** (`tests/chat.test.js` 4/4); `cd frontend && npm run build` passed.
+
 ### Phase 5 — Match Predictions & Leaderboard
 - **Scope**: `prediction.service.js`, `prediction.validator.js`, `prediction.controller.js`, `match.routes.js`, `frontend/src/components/predictions/*`, `AuthBar.jsx`.
 - **Checks Performed**:

@@ -1,32 +1,23 @@
 # AI Integration — Krikbuzz Live
 
-> **Status**: Documentation Template (No AI integration implemented yet)
-> **Last Updated**: 2026-12-21
+> **Status**: Phase 6 Chat Moderation Implemented; AI Commentary & Insights Planned
+> **Last Updated**: 2026-12-23
 
 ---
 
 ## 1. Implemented AI Components
 
-- None yet.
+### Fan Chat Moderation (`backend/src/services/moderation.service.js`)
+- **Two-Stage Pipeline**:
+  1. **Local Fast Filter** (`runLocalModeration`): Immediately rejects obvious slurs, threats, and profanity without making external AI calls.
+  2. **Gemini Moderation** (`moderateChatMessage`): When `GEMINI_API_KEY` is configured on the backend, sends the untrusted user message wrapped in explicit `USER_MESSAGE_START` / `USER_MESSAGE_END` delimiters to Gemini (`gemini-2.0-flash`) with a `3000ms` `AbortController` timeout, expecting `{ "allowed": boolean, "reason": string }`.
+- **Fail-Safe & Security**:
+  - Never exposes `GEMINI_API_KEY` to the frontend or logs.
+  - Validation (`1–500` chars) and rate limiting (`5` msgs / `10s`) execute *before* calling Gemini to avoid unnecessary AI calls.
+  - If Gemini is unconfigured, times out, or errors, fails safely to the local filter so normal cricket chat is never disrupted.
 
 ---
 
-## 2. Planned AI Architecture
+## 2. Planned AI Features (Upcoming Phase)
 
-- **Provider**: Google Gemini API (`GEMINI_API_KEY`, strictly server-side).
-- **Primary Goals**:
-  - Live AI commentary / match insights grounded in real match data.
-  - Chat / Q&A assistance without hallucinating match statistics.
-- **Security & Reliability Controls**:
-  - Never expose `GEMINI_API_KEY` to the frontend.
-  - Fetch match statistics exclusively from trusted PostgreSQL/Prisma queries.
-  - Protect against prompt injection by delimiting untrusted user input and separating it from system instructions.
-  - Never allow LLM output to execute SQL or arbitrary code.
-  - Apply server-side rate limiting and input/output moderation.
-  - Enforce strict timeouts and graceful error handling so an AI failure never delays or blocks live scoring.
-
----
-
-## 3. Pending Decisions
-
-- Exact AI features, triggers (per-ball, per-over, on-demand Q&A), and model selection based on the problem statement.
+- Grounded AI match commentary & Q&A using trusted PostgreSQL match statistics.

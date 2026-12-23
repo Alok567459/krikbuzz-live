@@ -16,6 +16,11 @@
 
 ## 2. Test Execution Log
 
+### Phase 6 — 2026-12-23
+- **Backend Unit & Integration (`cd backend && npm test`)**: **37/37 tests passed** across 7 test files:
+  - `tests/health.test.js` (2/2), `tests/auth.test.js` (11/11), `tests/scoringEngine.test.js` (6/6), `tests/matches.test.js` (5/5), `tests/websocket.test.js` (5/5), `tests/predictions.test.js` (4/4), and `tests/chat.test.js` (4/4: auth/validation, persistence + history + WS chat broadcast, 422 abusive rejection + Gemini mock + safe fallback, and 8-way concurrent 5/10s rate limit).
+- **Frontend Production Build (`cd frontend && npm run build`)**: Passed (`41 modules transformed`).
+
 ### Phase 5 — 2026-12-23
 - **Backend Unit & Integration (`cd backend && npm test`)**: **33/33 tests passed** across 6 test files:
   - `tests/health.test.js` (2/2)

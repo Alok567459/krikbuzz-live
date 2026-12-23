@@ -77,10 +77,14 @@ export default function App() {
     );
   }, [activeMatch]);
 
-  const { balls, scoreboard, status: wsStatus, error: wsError, lastSeq } = useMatchSocket(
-    activeMatch?.id,
-    { initialSeq: 0, initialScoreboard }
-  );
+  const {
+    balls,
+    chatEvents,
+    scoreboard,
+    status: wsStatus,
+    error: wsError,
+    lastSeq,
+  } = useMatchSocket(activeMatch?.id, { initialSeq: 0, initialScoreboard });
 
   return (
     <Layout activeTab={activeTab} onSelectTab={setActiveTab} apiStatus={apiStatus}>
@@ -92,6 +96,7 @@ export default function App() {
         match={activeMatch}
         scoreboard={scoreboard}
         balls={balls}
+        chatEvents={chatEvents}
         wsStatus={wsStatus}
         wsError={wsError}
         lastSeq={lastSeq}

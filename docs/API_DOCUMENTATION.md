@@ -43,8 +43,16 @@
 - **`GET /api/matches/:id/leaderboard`** (Public)
   - Response `200 OK`: `{ "leaderboard": [ { rank, userId, name, totalPoints, predictionsCount, exactHits } ] }` (never exposes email or `passwordHash`).
 
+### Fan Chat & AI Moderation
+- **`POST /api/matches/:id/chat`** (`Bearer JWT` required)
+  - Request: `{ "text": "What a six!" }` (1–500 chars)
+  - Response `201 Created`: `{ "message": { id, matchId, userId, userName, text, createdAt } }`
+  - Errors: `400` (invalid/empty/oversized), `401` (unauthenticated), `404` (match not found), `422` (rejected by moderation), `429` (rate limit: max 5 messages per 10 seconds per user).
+- **`GET /api/matches/:id/chat?limit=50`** (Public)
+  - Response `200 OK`: `{ "messages": [ ... ] }` (chronological ascending order).
+
 ---
 
 ## 2. Planned Endpoints (Upcoming Phases)
 
-- Moderated fan chat & AI match insights
+- AI match insights & grounded commentary endpoints

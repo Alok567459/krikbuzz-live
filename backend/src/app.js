@@ -8,6 +8,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { createAuthRoutes } from './routes/auth.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import { createMatchRoutes } from './routes/match.routes.js';
+import { createChatService } from './services/chat.service.js';
 import { getBallsSince, listMatches, simulateStep } from './services/match.service.js';
 
 /**
@@ -19,7 +20,9 @@ import { getBallsSince, listMatches, simulateStep } from './services/match.servi
  *   nodeEnv?: string,
  *   userRepo?: object,
  *   matchService?: object,
+ *   chatService?: object,
  *   onBallCommitted?: (result: object) => void,
+ *   onChatCommitted?: (chatDto: object) => void,
  *   authRateLimitMax?: number,
  * }} config
  */
@@ -80,13 +83,21 @@ export function createApp(config) {
       simulateStep(matchId, outcomeOverride, prisma, config.onBallCommitted),
   };
 
-  // Match & Ball routes
+  const defaultChatService =
+    config.chatService ??
+    createChatService({
+      db: prisma,
+      onChatCommitted: config.onChatCommitted,
+    });
+
+  // Match, Ball, Prediction & Chat routes
   app.use(
     '/api/matches',
     createMatchRoutes({
       authMiddleware,
       requireAdmin: requireRole('admin'),
       matchService: config.matchService ?? defaultMatchService,
+      chatService: defaultChatService,
     })
   );
 

@@ -7,7 +7,9 @@ async function parseJsonResponse(response, fallbackMessage) {
       ? data.details.map((d) => d.message).filter(Boolean).join('. ')
       : '';
     const message = detailsMessage || data?.message || data?.error || fallbackMessage;
-    throw new Error(message);
+    const err = new Error(message);
+    err.status = response.status;
+    throw err;
   }
   return data;
 }
@@ -115,4 +117,36 @@ export async function fetchLeaderboard(matchId) {
     }
   );
   return parseJsonResponse(response, 'Failed to load leaderboard');
+}
+
+/**
+ * Fetches recent chat messages for a match.
+ */
+export async function fetchChatHistory(matchId, limit = 50) {
+  const response = await fetch(
+    `${API_BASE_URL}/matches/${encodeURIComponent(matchId)}/chat?limit=${limit}`,
+    {
+      headers: { Accept: 'application/json' },
+    }
+  );
+  return parseJsonResponse(response, 'Failed to load chat history');
+}
+
+/**
+ * Posts a moderated fan chat message for a match.
+ */
+export async function postChatMessage(matchId, text, token) {
+  const response = await fetch(
+    `${API_BASE_URL}/matches/${encodeURIComponent(matchId)}/chat`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ text }),
+    }
+  );
+  return parseJsonResponse(response, 'Failed to send chat message');
 }

@@ -63,6 +63,7 @@ export function useMatchSocket(
   { initialSeq = 0, initialScoreboard = null, token = null, maxBalls = 120 } = {}
 ) {
   const [balls, setBalls] = useState([]);
+  const [chatEvents, setChatEvents] = useState([]);
   const [scoreboard, setScoreboard] = useState(initialScoreboard);
   const [status, setStatus] = useState(matchId ? 'connecting' : 'disconnected');
   const [error, setError] = useState('');
@@ -70,6 +71,7 @@ export function useMatchSocket(
 
   const lastSeqRef = useRef(initialSeq);
   const seenSeqsRef = useRef(new Set());
+  const seenChatIdsRef = useRef(new Set());
   const reconnectAttemptRef = useRef(0);
   const reconnectTimerRef = useRef(null);
   const socketRef = useRef(null);
@@ -114,7 +116,9 @@ export function useMatchSocket(
     isUnmountedRef.current = false;
     lastSeqRef.current = initialSeq;
     seenSeqsRef.current = new Set();
+    seenChatIdsRef.current = new Set();
     setBalls([]);
+    setChatEvents([]);
     setLastSeq(initialSeq);
     setError('');
 
@@ -150,6 +154,11 @@ export function useMatchSocket(
           const data = JSON.parse(msgEvent.data);
           if (data?.type === 'ball') {
             handleBallEvent(data);
+          } else if (data?.type === 'chat' && data?.id) {
+            if (!seenChatIdsRef.current.has(data.id)) {
+              seenChatIdsRef.current.add(data.id);
+              setChatEvents((prev) => [...prev.slice(-99), data]);
+            }
           }
         } catch {
           // Ignore malformed server frames
@@ -193,6 +202,7 @@ export function useMatchSocket(
 
   return {
     balls,
+    chatEvents,
     scoreboard,
     status,
     error,
