@@ -1,6 +1,6 @@
 # Krikbuzz Live – A Real-Time Cricket Match Centre with AI
 
-> **Current Phase**: Phase 7 – AI Commentary, Ask the Match & AI Guardrails (Completed)
+> **Current Phase**: Phase 8 – Complete Frontend & Full-Stack Integration (Completed)
 
 ## 1. Project Overview & Problem Statement
 
@@ -18,7 +18,9 @@
 - **Predictions & Leaderboard**: `POST /api/matches/:id/predictions`, `GET /api/matches/:id/predictions/me`, `GET /api/matches/:id/leaderboard`, atomic over-start locking, over-completion scoring (`10` / `3` / `0` pts), and frontend `AuthBar`, `PredictionsPanel`, and `LeaderboardPanel`.
 - **Real-Time Fan Chat & AI Moderation**: `POST /api/matches/:id/chat`, `GET /api/matches/:id/chat`, atomic 5-msg/10s per-user rate limiting, `moderation.service.js` (local filter + server-side Gemini moderation with HTTP `422` & safe fallback), WebSocket `{ type: "chat" }` broadcasting, and frontend `ChatPanel`.
 - **AI Commentary & Ask the Match**: Non-blocking async ball commentary (`{ type: "commentary" }`), grounded `POST /api/matches/:id/ask` backed by PostgreSQL `computeMatchFacts()`, anti-hallucination & prompt-injection guardrails, and frontend `AskMatchPanel`.
-- **Frontend Foundation**: React + Vite + Tailwind CSS responsive shell with Header, Navigation, Match Centre, reusable UI components (`Card`, `Badge`, `Button`, `LoadingState`, `EmptyState`, `ErrorState`), and live backend health status indicator.
+- **Complete Full-Stack Frontend (`react-router-dom` + Tailwind CSS)**:
+  - Main Dashboard (`/`), dedicated Match Centre (`/matches/:id` with Overview, Scorecard Breakdown, Predictions & Leaderboard, Fan Chat, and Ask AI tabs), Sign In (`/login`), Sign Up (`/signup`), Protected User Profile (`/profile`), and Admin Simulator Controls (`/admin`).
+  - Role-aware navigation, logout, keyboard accessibility, `aria-live` status updates, and zero page reloads.
 - **Security & Documentation**: `.gitignore`, `.env.example` templates, startup env validation, [docs/SECURITY.md](docs/SECURITY.md), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), and [docs/REQUIREMENTS_CHECKLIST.md](docs/REQUIREMENTS_CHECKLIST.md).
 
 ### Planned (Optional / Future)

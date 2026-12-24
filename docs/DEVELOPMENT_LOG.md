@@ -4,6 +4,27 @@ Chronological record of every development phase, architectural decision, change,
 
 ---
 
+## 2026-12-23 — Phase 8: Complete Frontend & Full-Stack Integration
+
+### Phase & Goal
+- Deliver the complete SPA frontend with `react-router-dom`, dedicated Dashboard, Match Centre, Auth, Profile, and Admin pages, real Scorecard breakdown, accessibility polish, and 10-step E2E integration testing.
+
+### Changes Made
+- **Dependencies**: Added `react-router-dom` to `frontend/package.json`.
+- **Frontend**:
+  - `src/context/AuthContext.jsx` & `src/components/auth/ProtectedRoute.jsx`: Centralized auth state and protected/role-gated routes.
+  - `src/services/api.js`: Added `simulateMatchBall()` and `fetchAdminStatus()`.
+  - `src/components/layout/Header.jsx` & `Layout.jsx`: Role-aware `NavLink` navigation, sign-out button, and accessible status badges.
+  - `src/components/match/ScorecardBreakdown.jsx`: Real innings summary and over-by-over breakdown computed from persisted balls.
+  - `src/pages/DashboardPage.jsx`, `MatchCentrePage.jsx`, `LoginPage.jsx`, `SignupPage.jsx`, `ProfilePage.jsx`, `AdminPage.jsx`, `src/App.jsx`: Full SPA routing (`/`, `/matches/:id`, `/login`, `/signup`, `/profile`, `/admin`).
+- **Tests**: Added `backend/tests/e2eJourney.test.js` (10-step full-stack user journey).
+
+### Tests Performed
+- `cd backend && npm test` — **42/42 passed**.
+- `cd frontend && npm run build` — Passed (`61 modules transformed`).
+
+---
+
 ## 2026-12-23 — Phase 7: AI Commentary, Ask the Match & AI Guardrails
 
 ### Phase & Goal

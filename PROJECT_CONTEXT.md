@@ -1,21 +1,15 @@
 # PROJECT_CONTEXT.md — Krikbuzz Live
 
 > **Purpose**: Concise, always-current snapshot of **Krikbuzz Live – A Real-Time Cricket Match Centre with AI** for future AI sessions and contributors.
-> **Last Updated**: 2026-12-23 (Phase 7 Completed)
+> **Last Updated**: 2026-12-23 (Phase 8 Completed)
 
 ---
 
 ## 1. Current Implementation Status
 
 - **Completed Phases**:
-  - **Phase 0**: Security & environment policy, `.gitignore`, `.env.example` templates, and permanent `docs/` knowledge base.
-  - **Phase 1**: Backend Express + Prisma + Zod + Helmet/CORS/rate-limit foundation (`GET /api/health`), React + Vite + Tailwind CSS responsive UI shell, health test, and frontend build.
-  - **Phase 2**: Authentication & RBAC (`User` model, `Role` enum `fan`/`admin`, `POST /api/auth/signup`, `POST /api/auth/login`, `bcryptjs`, `jsonwebtoken`, `authenticate`/`requireRole` middleware, protected `GET /api/admin/status`, auth rate limiter, env-based admin seed script).
-  - **Phase 3**: Full Prisma schema (`Match`, `Innings`, `Ball`, `Prediction`, `ChatMessage`), pure `scoringEngine.js`, transactional `match.service.js` with `SELECT ... FOR UPDATE` row lock, singleton endless `demo` simulator (`SIMULATOR_INTERVAL_MS=3000`), `GET /api/matches`, `GET /api/matches/:id/balls?since=<seq>`, and admin-only `POST /api/matches/:id/simulate`.
-  - **Phase 4**: Native `ws` WebSocket server (`/ws?matchId=<id>&since=<seq>`), race-free subscribe-first/buffer/replay/drain-buffer, heartbeat & limits, React `useMatchSocket` hook, and live `LiveScoreboard` UI.
-  - **Phase 5**: Over-runs predictions (`0-5`, `6-10`, `11+`), `POST /api/matches/:id/predictions`, `GET /api/matches/:id/predictions/me`, `GET /api/matches/:id/leaderboard`, atomic over-start locking and over-end scoring (10/3/0 pts), `demo` cycle tracking, and frontend `AuthBar`, `PredictionsPanel`, and `LeaderboardPanel`.
-  - **Phase 6**: Match-specific fan chat (`POST /api/matches/:id/chat`, `GET /api/matches/:id/chat`), atomic 5-msg/10s per-user rate limiter, dedicated AI moderation service (`moderation.service.js`, HTTP 422, safe fallback), WebSocket `{ type: 'chat' }` broadcasting, and frontend `ChatPanel`.
-  - **Phase 7**: Async non-blocking AI ball commentary (`ai.service.js`, `{ type: 'commentary' }` WS event), grounded `POST /api/matches/:id/ask`, anti-hallucination & prompt-injection guardrails, and frontend `AskMatchPanel`.
+  - **Phase 0–7**: Security & docs foundation, Express + Prisma + JWT/RBAC, cricket scoring engine + endless `demo` simulator, native `ws` server with race-free replay, over predictions & leaderboard, moderated fan chat (5/10s), and async AI ball commentary + grounded Ask the Match.
+  - **Phase 8**: Complete SPA frontend (`react-router-dom`) with Dashboard (`/`), Match Centre (`/matches/:id` with Overview, ScorecardBreakdown, Predictions, Chat, Ask AI), Login/Signup, Protected Profile & Admin Simulator pages, accessibility polish, and 10-step E2E test (`e2eJourney.test.js`).
 - **Not Yet Implemented**: Optional Redis horizontal scaling & production deployment hardening.
 
 ---

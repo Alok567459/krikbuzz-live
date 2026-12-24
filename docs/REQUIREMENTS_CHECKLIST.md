@@ -87,5 +87,13 @@
 - [x] Frontend `AskMatchPanel` (input, suggested questions, answer display, loading, error, empty state) & AI commentary badge in commentary feed
 - [x] Tests (`backend/tests/ai.test.js` 4/4 passed: normal commentary, provider failure fallback, non-blocking WS latency + separate commentary event, grounded Q&A, top-scorer/unavailable refusal, prompt injection, empty/404 validation)
 
+## Phase 8 — Complete Frontend & Full-Stack Integration
+- [x] Main Dashboard (`frontend/src/pages/DashboardPage.jsx`) with Krikbuzz Live branding, live scorecard, match status, recent ball, and AI commentary
+- [x] Dedicated Match Centre (`frontend/src/pages/MatchCentrePage.jsx` at `/matches/:id`) with Overview, Scorecard Breakdown (`ScorecardBreakdown.jsx`), Predictions & Leaderboard, Fan Chat, and Ask AI tabs
+- [x] Authentication & RBAC UI: `AuthContext.jsx`, `ProtectedRoute.jsx`, `LoginPage.jsx`, `SignupPage.jsx`, `ProfilePage.jsx`, `AdminPage.jsx`, logout, and role-aware navigation
+- [x] Accessibility & responsiveness: mobile-first Tailwind layout, `<label htmlFor>`, `role="alert"`, `role="tablist"`, `aria-live="polite"`, keyboard focus rings, and SPA routing without reloads
+- [x] 10-step end-to-end integration test (`backend/tests/e2eJourney.test.js`: signup → login → open match → live balls → disconnect/reconnect replay → prediction → leaderboard → chat → AI Q&A → logout)
+- [x] Frontend production build (`cd frontend && npm run build`: 61 modules transformed)
+
 ## Upcoming Phases (Not Yet Implemented)
 - [ ] Optional: Redis horizontal scaling & production deployment hardening
