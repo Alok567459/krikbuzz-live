@@ -18,6 +18,16 @@ const envSchema = z.object({
     .min(16, 'JWT_SECRET must be at least 16 characters (32+ recommended in production)'),
   JWT_EXPIRES_IN: z.string().min(1).default('24h'),
   SIMULATOR_INTERVAL_MS: z.coerce.number().int().min(500).max(10000).default(3000),
+  RUN_SIMULATOR: z
+    .enum(['true', 'false'])
+    .optional()
+    .default('true')
+    .transform((v) => v === 'true'),
+  TRUST_PROXY: z
+    .enum(['true', 'false'])
+    .optional()
+    .default('false')
+    .transform((v) => v === 'true'),
   WS_REQUIRE_AUTH: z
     .enum(['true', 'false'])
     .optional()

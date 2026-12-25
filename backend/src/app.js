@@ -29,6 +29,9 @@ import { getBallsSince, listMatches, simulateStep } from './services/match.servi
  */
 export function createApp(config) {
   const app = express();
+  if (config.trustProxy || config.nodeEnv === 'production') {
+    app.set('trust proxy', 1);
+  }
   const userRepo = config.userRepo ?? prisma.user;
   const authMiddleware = authenticate({ jwtSecret: config.jwtSecret });
 

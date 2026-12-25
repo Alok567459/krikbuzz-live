@@ -131,7 +131,15 @@ Key principles:
 
 ## 10. Phase Audit Log
 
-### Phase 7 — AI Commentary, Ask the Match & AI Guardrails
+### Phase 9 — Final Security Audit & Performance Validation
+- **Scope**: Full-stack API, WebSocket, database, AI, frontend bundle, and dependency audit.
+- **Checks Performed**:
+  - Verified `frontend/src` and `frontend/dist` contain zero backend secrets.
+  - Verified CORS `403`, JSON `100kb` limit (`413`), SQLi parameterization, and production stack trace suppression (`phase9Audit.test.js`).
+  - Ran `npm audit --omit=dev`: Frontend `0` vulnerabilities; Backend `5` high advisories in `zod <4.6.6` (breaking major upgrade) and `prisma` CLI `@prisma/config` transitive deps (`deepmerge-ts`, `effect`), mitigated at runtime by body/payload/schema bounds.
+- **Runtime / Automated Tests**: `cd backend && npm test` (**47/47 passed**); `cd frontend && npm run build` passed.
+
+### Phase 8 / Phase 7 — AI Commentary, Ask the Match & AI Guardrails
 - **Scope**: `ai.service.js`, `ai.validator.js`, `ai.controller.js`, `match.routes.js` (`POST /api/matches/:id/ask`), `server.js`, `AskMatchPanel.jsx`.
 - **Checks Performed**:
   - Verified `GEMINI_API_KEY` stays strictly server-side and is never returned or logged.

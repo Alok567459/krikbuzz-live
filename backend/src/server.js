@@ -45,6 +45,7 @@ const app = createApp({
   jwtSecret: env.JWT_SECRET,
   jwtExpiresIn: env.JWT_EXPIRES_IN,
   nodeEnv: env.NODE_ENV,
+  trustProxy: env.TRUST_PROXY,
   chatService,
   onBallCommitted,
   onChatCommitted,
@@ -62,6 +63,10 @@ wsServer = attachMatchWebSocketServer(server, {
 
 server.listen(env.PORT, async () => {
   console.log(`Krikbuzz Live backend listening on port ${env.PORT} (${env.NODE_ENV})`);
+  if (!env.RUN_SIMULATOR) {
+    console.log('Demo ball simulator disabled via RUN_SIMULATOR=false');
+    return;
+  }
   try {
     const sim = await startDemoSimulator({
       intervalMs: env.SIMULATOR_INTERVAL_MS,

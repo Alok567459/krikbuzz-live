@@ -1,95 +1,97 @@
 # Krikbuzz Live – A Real-Time Cricket Match Centre with AI
 
-> **Current Phase**: Phase 8 – Complete Frontend & Full-Stack Integration (Completed)
+> **Current Phase**: Phase 10 – Production Deployment & Documentation Ready (47/47 backend tests passing)
 
-## 1. Project Overview & Problem Statement
+## 1. Project Overview
 
-**Krikbuzz Live** is a full-stack, real-time cricket match centre designed to deliver live ball-by-ball scoring, interactive fan chat, match predictions, and AI-powered match insights.
-
-*The original Krikbuzz Live problem statement will be linked/summarized here once provided.*
+**Krikbuzz Live** is a full-stack, real-time cricket match centre featuring an always-live simulated cricket match, native WebSocket (`ws`) ball broadcasting with race-free missed-event replay, over-by-over fan predictions and leaderboard, moderated real-time fan chat, and grounded Gemini AI commentary & Q&A.
 
 ## 2. Main Features
 
-### Implemented (Phases 0–3)
-- **Backend Foundation**: Node.js + Express (ES modules), `GET /api/health` (`{ "status": "ok" }`), Prisma + PostgreSQL configuration, Zod validation middleware, Helmet, CORS (`FRONTEND_URL`), global rate limiting, body size limits, and centralized error handling.
-- **Authentication & RBAC**: `User` model & `Role` enum (`fan`, `admin`), `POST /api/auth/signup`, `POST /api/auth/login`, `bcryptjs` hashing, `jsonwebtoken` HS256 verification, `authenticate` & `requireRole` middleware, brute-force rate limiting, protected `GET /api/admin/status`, and env-based admin seed (`npm run prisma:seed`).
-- **Cricket Engine, DB Models & Demo Simulator**: Prisma models (`Match`, `Innings`, `Ball`, `Prediction`, `ChatMessage`), pure `scoringEngine.js`, transactional `match.service.js`, singleton endless `demo` simulator (`SIMULATOR_INTERVAL_MS`), `GET /api/matches`, `GET /api/matches/:id/balls?since=<seq>`, and admin-only `POST /api/matches/:id/simulate`.
-- **Real-Time WebSockets & Live Scoreboard**: Native `ws` server at `/ws?matchId=<id>&since=<seq>` with race-free missed-ball replay, heartbeat cleanup, React `useMatchSocket` hook, and live `LiveScoreboard` UI (runs, wickets, overs, run rate, extras, recent deliveries).
-- **Predictions & Leaderboard**: `POST /api/matches/:id/predictions`, `GET /api/matches/:id/predictions/me`, `GET /api/matches/:id/leaderboard`, atomic over-start locking, over-completion scoring (`10` / `3` / `0` pts), and frontend `AuthBar`, `PredictionsPanel`, and `LeaderboardPanel`.
-- **Real-Time Fan Chat & AI Moderation**: `POST /api/matches/:id/chat`, `GET /api/matches/:id/chat`, atomic 5-msg/10s per-user rate limiting, `moderation.service.js` (local filter + server-side Gemini moderation with HTTP `422` & safe fallback), WebSocket `{ type: "chat" }` broadcasting, and frontend `ChatPanel`.
-- **AI Commentary & Ask the Match**: Non-blocking async ball commentary (`{ type: "commentary" }`), grounded `POST /api/matches/:id/ask` backed by PostgreSQL `computeMatchFacts()`, anti-hallucination & prompt-injection guardrails, and frontend `AskMatchPanel`.
-- **Complete Full-Stack Frontend (`react-router-dom` + Tailwind CSS)**:
-  - Main Dashboard (`/`), dedicated Match Centre (`/matches/:id` with Overview, Scorecard Breakdown, Predictions & Leaderboard, Fan Chat, and Ask AI tabs), Sign In (`/login`), Sign Up (`/signup`), Protected User Profile (`/profile`), and Admin Simulator Controls (`/admin`).
-  - Role-aware navigation, logout, keyboard accessibility, `aria-live` status updates, and zero page reloads.
-- **Security & Documentation**: `.gitignore`, `.env.example` templates, startup env validation, [docs/SECURITY.md](docs/SECURITY.md), [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), and [docs/REQUIREMENTS_CHECKLIST.md](docs/REQUIREMENTS_CHECKLIST.md).
-
-### Planned (Optional / Future)
-- Redis Pub/Sub & distributed rate limiting for multi-instance horizontal scaling.
+- **Authentication & RBAC**: `POST /api/auth/signup`, `POST /api/auth/login`, `bcryptjs` hashing, `HS256` JWT verification, server-side `fan`/`admin` roles, and env-based admin seed (`npm run prisma:seed`).
+- **Cricket Scoring Engine & Endless Demo Simulator**: Pure cricket rules (`wide`/`no_ball` illegal, `bye`/`leg_bye` legal, `"X.Y"` overs, run rate, extras, boundaries, wickets) and singleton endless `demo` match simulator persisting every ball to PostgreSQL.
+- **Real-Time WebSockets (`ws`)**: `/ws?matchId=<id>&since=<seq>` with origin/JWT validation, heartbeat cleanup, and race-free `subscribe-first → buffer → replay → drain-buffer` reconnection.
+- **Predictions & Leaderboard**: Over-run buckets (`0-5`, `6-10`, `11+`), atomic over-start locking, over-completion settlement (`10` / `3` / `0` pts), and live leaderboard.
+- **Real-Time Fan Chat & AI Moderation**: `POST /api/matches/:id/chat` with atomic `5 msgs / 10s` per-user rate limit, local + Gemini moderation (`422`), and WebSocket chat broadcasting.
+- **AI Commentary & Ask the Match**: Non-blocking async ball commentary (`{ type: "commentary" }`), grounded `POST /api/matches/:id/ask`, and prompt-injection/anti-hallucination guardrails.
+- **Complete SPA Frontend**: React 18 + Vite + Tailwind CSS + `react-router-dom` with Dashboard (`/`), Match Centre (`/matches/:id`), Scorecard Breakdown, Auth pages (`/login`, `/signup`), Protected Profile (`/profile`), and Admin Simulator (`/admin`).
 
 ## 3. Technology Stack
 
-| Layer | Technology | Status | Why Selected |
-| --- | --- | --- | --- |
-| **Frontend** | React + Vite + Tailwind CSS | Implemented | Fast component-based UI and responsive utility styling. |
-| **Backend** | Node.js + Express (ESM) | Implemented | Clean, high-concurrency REST and middleware pipeline. |
-| **Database** | PostgreSQL + Prisma ORM | Configured | ACID transactions, relational integrity, and safe parameterized queries. |
-| **Validation & Security** | Zod + Helmet + CORS + Rate Limit | Implemented | Strict input validation, security headers, and perimeter protection. |
-| **Testing** | Vitest + Supertest | Implemented | Fast ES-module unit and HTTP integration testing. |
-| **Real-Time** | Native WebSockets (`ws`) | Planned | Low-latency bidirectional push for live balls and chat. |
-| **AI** | Google Gemini API | Planned | Server-side match insights grounded in trusted DB records. |
-| **Scaling** | Redis | Planned | Distributed rate limiting and WebSocket Pub/Sub. |
+| Layer | Technology | Why Selected |
+| --- | --- | --- |
+| **Frontend** | React 18 + Vite + Tailwind CSS + `react-router-dom` | Fast SPA routing, responsive mobile-first UI, utility styling. |
+| **Backend** | Node.js 20 + Express (ESM) | High-concurrency REST API & middleware pipeline. |
+| **Real-Time** | Native WebSockets (`ws`) | Low-latency `/ws` endpoint with custom replay & buffer control. |
+| **Database** | PostgreSQL + Prisma ORM | ACID transactions, row locking (`FOR UPDATE`), unique constraints. |
+| **Auth & Security** | `bcryptjs` + `jsonwebtoken` + Zod + Helmet + CORS + Rate Limit | Secure hashing, stateless RBAC, strict input validation, perimeter hardening. |
+| **AI** | Google Gemini API (`gemini-2.0-flash`) + Deterministic Fallback | Server-side grounded insights & moderation that never block live scoring. |
+| **Testing** | Vitest + Supertest | Fast ES-module unit, WebSocket, PostgreSQL, and E2E integration tests. |
 
-## 4. Folder Structure
+## 4. Architecture
+
+```mermaid
+flowchart LR
+    Client["React Client (HTTPS / WSS)"]
+    API["Express REST API"]
+    WS["Native ws Server (/ws)"]
+    Sim["Demo Ball Simulator"]
+    AI["Gemini AI Service"]
+    DB["PostgreSQL (Prisma)"]
+
+    Client -->|REST + JWT| API
+    Client <-->|Ball, Chat & Commentary| WS
+    Sim -->|Tx + FOR UPDATE| DB
+    API -->|Prisma Queries| DB
+    WS -->|Replay| DB
+    Sim -->|Post-Commit| WS
+    API -->|Async / Grounded| AI
+```
+
+See [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md) for a deep-dive into every subsystem.
+
+## 5. Folder Structure
 
 ```text
 cricket-app/
 ├── .gitignore
 ├── PROJECT_CONTEXT.md
 ├── README.md
+├── render.yaml
 ├── backend/
 │   ├── .env.example
+│   ├── Dockerfile
 │   ├── package.json
+│   ├── vitest.config.js
 │   ├── prisma/
-│   │   └── schema.prisma
+│   │   ├── schema.prisma
+│   │   ├── seed.js
+│   │   └── migrations/
 │   ├── src/
 │   │   ├── app.js
 │   │   ├── server.js
 │   │   ├── config/env.js
+│   │   ├── controllers/
 │   │   ├── db/prisma.js
 │   │   ├── middleware/
-│   │   │   ├── errorHandler.js
-│   │   │   └── validate.js
-│   │   └── routes/
-│   │       └── health.routes.js
+│   │   ├── routes/
+│   │   ├── services/
+│   │   ├── simulator/demoSimulator.js
+│   │   ├── utils/appError.js
+│   │   ├── validators/
+│   │   └── websocket/matchSocket.js
 │   └── tests/
-│       └── health.test.js
 ├── frontend/
 │   ├── .env.example
-│   ├── index.html
+│   ├── vercel.json
 │   ├── package.json
-│   ├── postcss.config.js
-│   ├── tailwind.config.js
-│   ├── vite.config.js
 │   └── src/
 │       ├── App.jsx
-│       ├── main.jsx
+│       ├── context/AuthContext.jsx
+│       ├── hooks/useMatchSocket.js
+│       ├── services/api.js
 │       ├── components/
-│       │   ├── layout/
-│       │   │   ├── Header.jsx
-│       │   │   └── Layout.jsx
-│       │   ├── match/
-│       │   │   └── ScoreboardPlaceholder.jsx
-│       │   └── ui/
-│       │       ├── Badge.jsx
-│       │       ├── Button.jsx
-│       │       ├── Card.jsx
-│       │       └── StateDisplay.jsx
-│       ├── pages/
-│       │   └── MatchCentrePage.jsx
-│       ├── services/
-│       │   └── api.js
-│       └── styles/
-│           └── index.css
+│       └── pages/
 └── docs/
     ├── AI_INTEGRATION.md
     ├── API_DOCUMENTATION.md
@@ -98,78 +100,97 @@ cricket-app/
     ├── DATABASE_DESIGN.md
     ├── DEPLOYMENT.md
     ├── DEVELOPMENT_LOG.md
+    ├── FINAL_TEST_REPORT.md
     ├── INTERVIEW_PREPARATION.md
     ├── REQUIREMENTS_CHECKLIST.md
     ├── SECURITY.md
     ├── TESTING.md
+    ├── WALKTHROUGH.md
     └── WEBSOCKET_FLOW.md
 ```
 
-## 5. Installation & Setup Instructions
+## 6. Prerequisites
 
-### 1. Configure Environment Variables
+- Node.js `v20+` and npm `v10+`
+- PostgreSQL `14+` running locally (or managed PostgreSQL URL)
+- Optional: Google Gemini API key (`GEMINI_API_KEY`) for live LLM commentary/Q&A/moderation
+
+## 7. Installation & Environment Setup
+
 ```bash
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 ```
-Populate `backend/.env` with your local `DATABASE_URL` and a strong `JWT_SECRET`. Never commit `.env` files.
 
-### 2. Backend Setup & Run
+Update `backend/.env` with your `DATABASE_URL` and a strong `JWT_SECRET` (`openssl rand -base64 48`). Never commit `.env` files.
+
+### Backend Variables (`backend/.env`)
+
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `NODE_ENV` | Yes | `development` | `development`, `test`, or `production` |
+| `PORT` | Yes | `4000` | HTTP & WebSocket server port |
+| `FRONTEND_URL` | Yes | `http://localhost:5173` | Allowed origin for CORS & WS |
+| `DATABASE_URL` | Yes | — | PostgreSQL connection string |
+| `JWT_SECRET` | Yes | — | Secret for signing/verifying JWTs (32+ chars in prod) |
+| `JWT_EXPIRES_IN` | Yes | `24h` | JWT expiration duration |
+| `SIMULATOR_INTERVAL_MS` | Yes | `3000` | Demo simulator tick interval (ms) |
+| `RUN_SIMULATOR` | No | `true` | Enable/disable simulator per instance |
+| `TRUST_PROXY` | No | `false` | Set `true` behind reverse proxies in prod |
+| `WS_REQUIRE_AUTH` | No | `false` | Require JWT on `/ws` handshake |
+| `WS_HEARTBEAT_INTERVAL_MS` | No | `30000` | WS ping/pong interval (ms) |
+| `WS_MAX_CONNECTIONS` | No | `500` | Max concurrent WS connections |
+| `GEMINI_API_KEY` | No | `""` | Server-side Gemini API key (optional; safe fallback when empty) |
+
+### Frontend Variables (`frontend/.env`)
+
+| Variable | Required | Default | Description |
+| --- | --- | --- | --- |
+| `VITE_API_URL` | Yes | `http://localhost:4000/api` | Backend REST API URL |
+| `VITE_WS_URL` | Yes | `ws://localhost:4000` | Backend WebSocket URL |
+
+## 8. Database Setup & Migration Commands
+
 ```bash
 cd backend
 npm install
 npx prisma generate
-npm run dev
+npx prisma migrate deploy
+# Optional: seed an admin account (requires ADMIN_EMAIL & 12+ char ADMIN_PASSWORD in backend/.env)
+npm run prisma:seed
 ```
 
-### 3. Frontend Setup & Run (in a separate terminal)
+## 9. Development Commands
+
 ```bash
-cd frontend
-npm install
-npm run dev
+# Terminal 1: Backend (auto-starts demo simulator)
+cd backend && npm run dev
+
+# Terminal 2: Frontend
+cd frontend && npm run dev
 ```
 
-## 6. Environment Variables
+## 10. Testing Instructions
 
-### Backend (`backend/.env`)
+```bash
+# Backend unit, PostgreSQL, WebSocket (1/10/50 clients), AI, and 10-step E2E tests
+cd backend && npm test
 
-| Variable | Required | Default | Description |
-| --- | --- | --- | --- |
-| `NODE_ENV` | Yes | `development` | Runtime mode (`development`, `test`, or `production`). |
-| `PORT` | Yes | `4000` | HTTP server port. |
-| `FRONTEND_URL` | Yes | `http://localhost:5173` | Explicit allowed origin for CORS. |
-| `DATABASE_URL` | Yes | — | PostgreSQL connection string for Prisma. |
-| `JWT_SECRET` | Yes | — | Strong random secret for JWT signing/verification (16+ chars, 32+ recommended in prod). |
-| `GEMINI_API_KEY` | Optional (until AI phase) | `""` | Google Gemini API key (server-side only). |
+# Frontend production build verification
+cd frontend && npm run build
+```
 
-### Frontend (`frontend/.env`)
+## 11. Deployment & Demo URL
 
-> **Warning:** Never put backend secrets in `frontend/.env`. Only `VITE_*` public variables are allowed.
+- **Deployment Guide**: See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and [render.yaml](render.yaml).
+- **Demo URL**: *Not yet deployed to a public host from this local workspace (ready for Render / Railway / Vercel deployment via `render.yaml` and `frontend/vercel.json`).*
 
-| Variable | Required | Default | Description |
-| --- | --- | --- | --- |
-| `VITE_API_URL` | Yes | `http://localhost:4000/api` | Backend REST API base URL. |
-| `VITE_WS_URL` | Optional (until WS phase) | `ws://localhost:4000` | Backend WebSocket URL. |
+## 12. Documentation Index
 
-## 7. Commands
-
-### Backend (`backend/`)
-- `npm run dev` — Start development server with `nodemon`
-- `npm start` — Start production server
-- `npm test` — Run Vitest + Supertest test suite
-- `npm run prisma:generate` — Generate Prisma Client
-- `npm run prisma:migrate` — Run Prisma migrations
-
-### Frontend (`frontend/`)
-- `npm run dev` — Start Vite dev server (`http://localhost:5173`)
-- `npm run build` — Build production bundle
-- `npm run preview` — Preview production build
-
-## 8. Documentation Index
-
-- [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) — Current state & AI handoff context
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Technical architecture
-- [docs/SECURITY.md](docs/SECURITY.md) — Security controls & phase audit log
-- [docs/REQUIREMENTS_CHECKLIST.md](docs/REQUIREMENTS_CHECKLIST.md) — Phase-by-phase checklist
-- [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md) — Chronological change log
-- [docs/TESTING.md](docs/TESTING.md) — Test strategy & results
+- [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md) — End-to-end system walkthrough
+- [docs/FINAL_TEST_REPORT.md](docs/FINAL_TEST_REPORT.md) — Phase 9 audit, latency & test report
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — Production deployment guide
+- [docs/SECURITY.md](docs/SECURITY.md) — Security architecture & phase audit log
+- [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) — REST API reference
+- [docs/WEBSOCKET_FLOW.md](docs/WEBSOCKET_FLOW.md) — WebSocket & replay specification
+- [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) — AI session handoff context

@@ -16,6 +16,12 @@
 
 ## 2. Test Execution Log
 
+### Phase 9 — 2026-12-24
+- **Full Backend & Audit Suite (`cd backend && npm test`)**: **47/47 tests passed** across 10 test files (including `tests/phase9Audit.test.js`: CORS `403`, payload `413`, SQLi parameterization, production error hygiene, 1/10/50 WS client latency `< 1000ms`, and server restart persistence).
+- **Measured WS Broadcast Latency**: 1 client (`33ms`), 10 clients (`8ms`), 50 clients (`max 9ms`, `avg 8.92ms`).
+- **Frontend Build (`cd frontend && npm run build`)**: Passed (`61 modules transformed`).
+- **Dependency Audit (`npm audit --omit=dev`)**: Frontend `0` vulnerabilities; Backend `5` high advisories (`zod <4.6.6`, `prisma` CLI transitive `@prisma/config` deps) documented in [docs/FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md).
+
 ### Phase 8 — 2026-12-23
 - **Backend & End-to-End Integration (`cd backend && npm test`)**: **42/42 tests passed** across 9 test files:
   - `tests/health.test.js` (2/2), `tests/auth.test.js` (11/11), `tests/scoringEngine.test.js` (6/6), `tests/matches.test.js` (5/5), `tests/websocket.test.js` (5/5), `tests/predictions.test.js` (4/4), `tests/chat.test.js` (4/4), `tests/ai.test.js` (4/4), and `tests/e2eJourney.test.js` (1/1: full 10-step user journey from signup, login, live WS balls, disconnect/reconnect replay, prediction settlement, leaderboard, chat WS broadcast, AI Q&A, to logout).

@@ -95,5 +95,17 @@
 - [x] 10-step end-to-end integration test (`backend/tests/e2eJourney.test.js`: signup → login → open match → live balls → disconnect/reconnect replay → prediction → leaderboard → chat → AI Q&A → logout)
 - [x] Frontend production build (`cd frontend && npm run build`: 61 modules transformed)
 
-## Upcoming Phases (Not Yet Implemented)
-- [ ] Optional: Redis horizontal scaling & production deployment hardening
+## Phase 9 — Complete Testing, Security Audit & Performance Validation
+- [x] API contract verification across all 10 required endpoints (`47/47` backend tests passing)
+- [x] WebSocket latency validation on `/ws?matchId=demo&since=<seq>` for 1, 10, and 50 clients (measured max `33ms` / `8ms` / `9ms` < `1000ms`)
+- [x] Security audit (CORS `403`, payload limit `413`, SQLi parameterization, prod error suppression, bundle secret scan `0` hits, `npm audit`)
+- [x] Server restart persistence verified across two `server.js` processes (`phase9Audit.test.js`)
+- [x] Unused frontend components removed (`AuthBar.jsx`, `ScoreboardPlaceholder.jsx`) and `docs/FINAL_TEST_REPORT.md` created
+
+## Phase 10 — Production Deployment & Documentation
+- [x] Production environment flags (`RUN_SIMULATOR`, `TRUST_PROXY`, `prisma:deploy` script)
+- [x] Deployment manifests (`render.yaml`, `backend/Dockerfile`, `frontend/vercel.json`)
+- [x] `docs/WALKTHROUGH.md` covering architecture, auth/RBAC, simulator, WS fan-out, replay, predictions, AI grounding/moderation, and scaling limitations
+- [x] Updated `README.md` and `docs/DEPLOYMENT.md`
+- [x] Final validation (`47/47` backend tests passing, `vite build` passing, zero secrets in repo/bundle)
+- [ ] Live public deployment (to be executed by user with hosting provider credentials via `render.yaml` / Vercel)
