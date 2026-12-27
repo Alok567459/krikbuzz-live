@@ -44,19 +44,21 @@ export function DashboardPage({
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-emerald-500/20 bg-gradient-to-r from-slate-900 to-slate-900/60 p-5">
-        <div>
-          <div className="flex items-center gap-2">
+      <section className="flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-sand bg-beige/70 p-6 shadow-cozy sm:p-7">
+        <div className="max-w-2xl">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge variant="success">LIVE MATCH CENTRE</Badge>
-            <span className="text-xs text-slate-400">{matches.length} active match(es)</span>
+            <span className="text-xs font-medium text-charcoal-subtle">
+              {matches.length} active match(es)
+            </span>
           </div>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-white">
-            Krikbuzz Live — Real-Time Cricket &amp; AI
+          <h1 className="mt-2.5 font-display text-2xl font-bold tracking-tight text-charcoal sm:text-3xl">
+            Every ball, every over — warm, calm, and real-time.
           </h1>
-          <p className="mt-1 text-sm text-slate-300">
+          <p className="mt-1.5 text-sm leading-relaxed text-charcoal-muted">
             {isAuthenticated
-              ? `Welcome back, ${user.name}! Predict over runs, chat live, or ask AI about the match.`
-              : 'Watch live ball-by-ball updates, or sign in to play over predictions and join fan chat.'}
+              ? `Welcome back, ${user.name}. Predict over runs, join fan chat, or ask our grounded AI about the match.`
+              : 'Follow live ball-by-ball updates, or sign in to play over predictions and join the fan lounge.'}
           </p>
         </div>
 
@@ -82,33 +84,37 @@ export function DashboardPage({
         lastSyncedAt={lastSyncedAt}
       />
 
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card className="space-y-2">
+      <div className="grid gap-5 md:grid-cols-2">
+        <Card className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-white">Latest Delivery &amp; AI Commentary</h2>
+            <h2 className="font-display text-base font-semibold text-charcoal">
+              Latest Delivery &amp; Commentary
+            </h2>
             <Badge variant={latestBall?.isAiCommentary ? 'success' : 'neutral'}>
               {latestBall?.isAiCommentary ? 'AI Commentary' : 'Live Ball'}
             </Badge>
           </div>
           {latestBall ? (
-            <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-3 text-sm">
-              <p className="text-xs font-semibold text-emerald-400">
-                Over {latestBall.overNumber}.{latestBall.ballNumber} • Seq #
+            <div className="rounded-xl border border-sand bg-ivory p-4 text-sm">
+              <p className="tabular-nums text-xs font-bold text-forest">
+                Over {latestBall.overNumber}.{latestBall.ballNumber} • Ball #
                 {latestBall.seq ?? latestBall.sequenceNumber}
               </p>
-              <p className="mt-1 text-slate-200">
+              <p className="mt-1.5 leading-relaxed text-charcoal">
                 {latestBall.commentary || `${latestBall.runsScored} run(s)`}
               </p>
             </div>
           ) : (
-            <p className="text-sm text-slate-400">Waiting for the next live delivery...</p>
+            <p className="text-sm text-charcoal-muted">Waiting for the next live delivery...</p>
           )}
         </Card>
 
-        <Card className="flex flex-col justify-between space-y-3">
+        <Card className="flex flex-col justify-between space-y-4">
           <div>
-            <h2 className="text-sm font-semibold text-white">Interactive Features</h2>
-            <p className="mt-1 text-xs text-slate-400">
+            <h2 className="font-display text-base font-semibold text-charcoal">
+              Explore Match Rooms
+            </h2>
+            <p className="mt-1 text-xs leading-relaxed text-charcoal-muted">
               Jump directly into over-by-over predictions, moderated fan chat, or grounded AI Q&amp;A.
             </p>
           </div>

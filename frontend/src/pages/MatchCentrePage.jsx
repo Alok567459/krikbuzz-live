@@ -17,6 +17,13 @@ const SUB_TABS = [
   { id: 'ai', label: 'Ask the Match (AI)' },
 ];
 
+function getBallHighlightClass(ball) {
+  if (ball.isWicket) return 'border-rose-200 bg-rose-50/70';
+  if (ball.runsScored === 6) return 'border-sage-soft bg-forest-soft/60';
+  if (ball.runsScored === 4) return 'border-sage-soft bg-beige/60';
+  return 'border-sand bg-ivory';
+}
+
 export function MatchCentrePage({
   loading,
   error,
@@ -63,20 +70,20 @@ export function MatchCentrePage({
   return (
     <div className="space-y-6">
       {!isAuthenticated ? (
-        <Card className="flex flex-wrap items-center justify-between gap-3 py-3">
-          <p className="text-xs text-slate-300">
-            Sign in to submit over predictions and join live fan chat.
+        <Card className="flex flex-wrap items-center justify-between gap-3 bg-beige/70 py-3.5">
+          <p className="text-xs font-medium text-charcoal-muted">
+            Sign in to submit over predictions and join the live fan chat.
           </p>
           <div className="flex gap-2">
             <Link
               to="/login"
-              className="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+              className="rounded-xl bg-forest px-3.5 py-1.5 text-xs font-semibold text-cream transition-colors hover:bg-forest-hover"
             >
               Sign In
             </Link>
             <Link
               to="/signup"
-              className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-700"
+              className="rounded-xl border border-sand bg-cream px-3.5 py-1.5 text-xs font-semibold text-charcoal transition-colors hover:bg-beige"
             >
               Sign Up
             </Link>
@@ -88,7 +95,7 @@ export function MatchCentrePage({
         <div
           role="status"
           aria-live="polite"
-          className="rounded-lg border border-amber-500/40 bg-amber-950/30 px-4 py-2 text-xs text-amber-200"
+          className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-900"
         >
           {wsError} — automatic reconnection active (last seq: {lastSeq})
         </div>
@@ -107,7 +114,7 @@ export function MatchCentrePage({
       <div
         role="tablist"
         aria-label="Match Centre Sections"
-        className="flex flex-wrap gap-2 border-b border-slate-800 pb-3"
+        className="flex flex-wrap gap-2 rounded-2xl border border-sand bg-beige/50 p-2"
       >
         {SUB_TABS.map((tab) => {
           const isSelected = activeTab === tab.id;
@@ -118,10 +125,10 @@ export function MatchCentrePage({
               role="tab"
               aria-selected={isSelected}
               onClick={() => setSearchParams(tab.id === 'overview' ? {} : { tab: tab.id })}
-              className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-400 ${
+              className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-forest/30 ${
                 isSelected
-                  ? 'bg-emerald-500 text-slate-950'
-                  : 'bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white'
+                  ? 'bg-forest text-cream shadow-sm'
+                  : 'text-charcoal-muted hover:bg-cream hover:text-charcoal'
               }`}
             >
               {tab.label}
@@ -158,34 +165,43 @@ export function MatchCentrePage({
         <AskMatchPanel matchId={match.id} />
       ) : (
         <div className="space-y-6">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2">
             <Card>
-              <h3 className="text-sm font-semibold text-white">Live Commentary Feed</h3>
+              <div className="flex items-center justify-between border-b border-sand pb-3">
+                <h3 className="font-display text-base font-semibold text-charcoal">
+                  Ball-by-Ball Commentary
+                </h3>
+                <span className="text-xs text-charcoal-subtle">Latest 15</span>
+              </div>
               {latestBalls.length === 0 ? (
-                <p className="mt-2 text-sm text-slate-400">
+                <p className="mt-4 text-sm text-charcoal-muted">
                   Waiting for live ball-by-ball commentary...
                 </p>
               ) : (
-                <ul className="mt-3 space-y-2.5" aria-live="polite">
+                <ul className="mt-3 max-h-80 space-y-2.5 overflow-y-auto pr-1" aria-live="polite">
                   {latestBalls.map((ball) => (
                     <li
                       key={ball.seq ?? ball.sequenceNumber}
-                      className="rounded-lg border border-slate-800/80 bg-slate-950/50 px-3 py-2 text-xs"
+                      className={`rounded-xl border px-3.5 py-2.5 text-xs transition-colors ${getBallHighlightClass(
+                        ball
+                      )}`}
                     >
-                      <span className="font-semibold text-emerald-400">
-                        {ball.overNumber}.{ball.ballNumber}
-                      </span>{' '}
-                      <span className="text-slate-500">
-                        (Seq #{ball.seq ?? ball.sequenceNumber})
-                      </span>{' '}
-                      {ball.isAiCommentary ? (
-                        <span className="mr-1 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">
-                          AI
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="tabular-nums font-bold text-forest">
+                          {ball.overNumber}.{ball.ballNumber}{' '}
+                          <span className="font-normal text-charcoal-subtle">
+                            (#{ball.seq ?? ball.sequenceNumber})
+                          </span>
                         </span>
-                      ) : null}
-                      <span className="text-slate-200">
+                        {ball.isAiCommentary ? (
+                          <span className="rounded-full bg-forest-soft px-2 py-0.5 text-[10px] font-semibold text-forest">
+                            AI
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className="mt-1 leading-relaxed text-charcoal">
                         {ball.commentary || `${ball.runsScored} run(s)`}
-                      </span>
+                      </p>
                     </li>
                   ))}
                 </ul>

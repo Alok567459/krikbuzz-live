@@ -35,13 +35,13 @@ export function ScorecardBreakdown({ match, scoreboard, balls, inningsSummaries 
   return (
     <div className="space-y-6">
       <Card className="space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-          <h3 className="text-base font-semibold text-white">Innings Summary</h3>
+        <div className="flex items-center justify-between border-b border-sand pb-3">
+          <h3 className="font-display text-lg font-semibold text-charcoal">Innings Summary</h3>
           <Badge variant="neutral">{match?.format ?? 'T20'}</Badge>
         </div>
 
         {inningsList.length === 0 ? (
-          <p className="text-sm text-slate-400">No innings data recorded yet.</p>
+          <p className="text-sm text-charcoal-muted">No innings data recorded yet.</p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {inningsList.map((inn) => {
@@ -53,34 +53,37 @@ export function ScorecardBreakdown({ match, scoreboard, balls, inningsSummaries 
               return (
                 <div
                   key={inn.inningsNumber}
-                  className={`space-y-3 rounded-lg border p-4 ${
+                  className={`space-y-3 rounded-2xl border p-4 ${
                     isCurrent
-                      ? 'border-emerald-500/40 bg-slate-950/80'
-                      : 'border-slate-800 bg-slate-950/50'
+                      ? 'border-sage-soft bg-forest-soft/50'
+                      : 'border-sand bg-beige/60'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-white">
+                    <span className="text-sm font-bold text-charcoal">
                       Innings {inn.inningsNumber}: {display.battingTeam}
                     </span>
                     <Badge variant={isCurrent ? 'success' : 'neutral'}>
                       {isCurrent ? 'Active' : inn.isCompleted ? 'Completed' : 'Waiting'}
                     </Badge>
                   </div>
-                  <p className="text-2xl font-bold text-white">
+                  <p className="tabular-nums font-display text-3xl font-bold text-charcoal">
                     {display.totalRuns} / {display.totalWickets}
                   </p>
-                  <p className="text-xs text-slate-300">
-                    Overs: {display.overs} • Run Rate: {Number(display.runRate ?? 0).toFixed(2)} •
-                    Extras: {display.extras}
+                  <p className="tabular-nums text-xs text-charcoal-muted">
+                    Overs: <strong className="text-charcoal">{display.overs}</strong> • Run Rate:{' '}
+                    <strong className="text-charcoal">
+                      {Number(display.runRate ?? 0).toFixed(2)}
+                    </strong>{' '}
+                    • Extras: <strong className="text-charcoal">{display.extras}</strong>
                   </p>
 
                   {aiSummary ? (
-                    <div className="rounded-lg border border-emerald-500/25 bg-slate-900/70 p-3 text-xs">
-                      <p className="font-semibold text-emerald-300">AI Innings Summary</p>
-                      <p className="mt-1 text-slate-200">{aiSummary.headline}</p>
+                    <div className="rounded-xl border border-sage-soft bg-cream p-3.5 text-xs">
+                      <p className="font-bold text-forest">AI Innings Summary</p>
+                      <p className="mt-1 font-medium text-charcoal">{aiSummary.headline}</p>
                       {Array.isArray(aiSummary.highlights) ? (
-                        <ul className="mt-2 list-disc space-y-1 pl-4 text-slate-300">
+                        <ul className="mt-2 list-disc space-y-1 pl-4 text-charcoal-muted">
                           {aiSummary.highlights.slice(0, 3).map((h, i) => (
                             <li key={i}>{h}</li>
                           ))}
@@ -96,9 +99,11 @@ export function ScorecardBreakdown({ match, scoreboard, balls, inningsSummaries 
       </Card>
 
       <Card className="space-y-3">
-        <h3 className="text-base font-semibold text-white">Over-by-Over Breakdown</h3>
+        <h3 className="font-display text-lg font-semibold text-charcoal">
+          Over-by-Over Breakdown
+        </h3>
         {overSummaries.length === 0 ? (
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-charcoal-muted">
             Waiting for deliveries in the current session to populate over summaries.
           </p>
         ) : (
@@ -106,13 +111,15 @@ export function ScorecardBreakdown({ match, scoreboard, balls, inningsSummaries 
             {overSummaries.slice(0, 12).map((ov) => (
               <div
                 key={ov.key}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sand bg-ivory px-3.5 py-2.5 text-xs"
               >
-                <span className="font-semibold text-emerald-400">
+                <span className="font-semibold text-forest">
                   Innings {ov.inningsNumber} • Over {ov.overNumber}
                 </span>
-                <span className="text-slate-300">
-                  {ov.runs} runs • {ov.wickets} wicket(s) ({ov.deliveries.length} deliveries)
+                <span className="tabular-nums text-charcoal-muted">
+                  <strong className="text-charcoal">{ov.runs}</strong> runs •{' '}
+                  <strong className="text-charcoal">{ov.wickets}</strong> wicket(s) (
+                  {ov.deliveries.length} deliveries)
                 </span>
               </div>
             ))}

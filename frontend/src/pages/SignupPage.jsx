@@ -31,18 +31,21 @@ export function SignupPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md py-6">
-      <Card className="space-y-4">
+    <div className="mx-auto max-w-md py-8">
+      <Card className="space-y-5">
         <div>
-          <h1 className="text-xl font-bold text-white">Create Fan Account</h1>
-          <p className="mt-1 text-xs text-slate-400">
+          <h1 className="font-display text-2xl font-bold text-charcoal">Create Fan Account</h1>
+          <p className="mt-1 text-xs text-charcoal-muted">
             Join live match discussions and over-by-over predictions.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
-            <label htmlFor="signup-name" className="mb-1 block text-xs font-medium text-slate-300">
+            <label
+              htmlFor="signup-name"
+              className="mb-1 block text-xs font-semibold text-charcoal"
+            >
               Display Name
             </label>
             <input
@@ -53,12 +56,15 @@ export function SignupPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Your name"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-xl border border-sand bg-ivory px-3.5 py-2.5 text-sm text-charcoal placeholder-charcoal-subtle focus:border-forest focus:bg-cream focus:outline-none"
             />
           </div>
 
           <div>
-            <label htmlFor="signup-email" className="mb-1 block text-xs font-medium text-slate-300">
+            <label
+              htmlFor="signup-email"
+              className="mb-1 block text-xs font-semibold text-charcoal"
+            >
               Email Address
             </label>
             <input
@@ -69,14 +75,14 @@ export function SignupPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="fan@krikbuzz.com"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-xl border border-sand bg-ivory px-3.5 py-2.5 text-sm text-charcoal placeholder-charcoal-subtle focus:border-forest focus:bg-cream focus:outline-none"
             />
           </div>
 
           <div>
             <label
               htmlFor="signup-password"
-              className="mb-1 block text-xs font-medium text-slate-300"
+              className="mb-1 block text-xs font-semibold text-charcoal"
             >
               Password
             </label>
@@ -88,15 +94,18 @@ export function SignupPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 8 chars + 1 number"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-xl border border-sand bg-ivory px-3.5 py-2.5 text-sm text-charcoal placeholder-charcoal-subtle focus:border-forest focus:bg-cream focus:outline-none"
             />
-            <p className="mt-1 text-[11px] text-slate-400">
+            <p className="mt-1 text-[11px] text-charcoal-subtle">
               Minimum 8 characters with at least one number (e.g. <code>fan12345</code>).
             </p>
           </div>
 
           {error ? (
-            <p role="alert" className="text-xs text-rose-400">
+            <p
+              role="alert"
+              className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800"
+            >
               {error}
             </p>
           ) : null}
@@ -106,9 +115,9 @@ export function SignupPage() {
           </Button>
         </form>
 
-        <p className="text-center text-xs text-slate-400">
+        <p className="text-center text-xs text-charcoal-muted">
           Already have an account?{' '}
-          <Link to="/login" className="font-medium text-emerald-400 hover:text-emerald-300">
+          <Link to="/login" className="font-semibold text-forest hover:underline">
             Sign in
           </Link>
         </p>

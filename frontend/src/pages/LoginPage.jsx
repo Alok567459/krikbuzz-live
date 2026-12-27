@@ -32,18 +32,23 @@ export function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md py-6">
-      <Card className="space-y-4">
+    <div className="mx-auto max-w-md py-8">
+      <Card className="space-y-5">
         <div>
-          <h1 className="text-xl font-bold text-white">Sign In to Krikbuzz Live</h1>
-          <p className="mt-1 text-xs text-slate-400">
-            Access live over predictions, leaderboard points, and fan chat.
+          <h1 className="font-display text-2xl font-bold text-charcoal">
+            Welcome back to Krikbuzz Live
+          </h1>
+          <p className="mt-1 text-xs text-charcoal-muted">
+            Sign in to access live over predictions, leaderboard points, and fan chat.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
-            <label htmlFor="login-email" className="mb-1 block text-xs font-medium text-slate-300">
+            <label
+              htmlFor="login-email"
+              className="mb-1 block text-xs font-semibold text-charcoal"
+            >
               Email Address
             </label>
             <input
@@ -54,14 +59,14 @@ export function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="fan@krikbuzz.com"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-xl border border-sand bg-ivory px-3.5 py-2.5 text-sm text-charcoal placeholder-charcoal-subtle focus:border-forest focus:bg-cream focus:outline-none"
             />
           </div>
 
           <div>
             <label
               htmlFor="login-password"
-              className="mb-1 block text-xs font-medium text-slate-300"
+              className="mb-1 block text-xs font-semibold text-charcoal"
             >
               Password
             </label>
@@ -73,12 +78,15 @@ export function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter your password"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-xl border border-sand bg-ivory px-3.5 py-2.5 text-sm text-charcoal placeholder-charcoal-subtle focus:border-forest focus:bg-cream focus:outline-none"
             />
           </div>
 
           {error ? (
-            <p role="alert" className="text-xs text-rose-400">
+            <p
+              role="alert"
+              className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-800"
+            >
               {error}
             </p>
           ) : null}
@@ -88,9 +96,9 @@ export function LoginPage() {
           </Button>
         </form>
 
-        <p className="text-center text-xs text-slate-400">
+        <p className="text-center text-xs text-charcoal-muted">
           New to Krikbuzz Live?{' '}
-          <Link to="/signup" className="font-medium text-emerald-400 hover:text-emerald-300">
+          <Link to="/signup" className="font-semibold text-forest hover:underline">
             Create a fan account
           </Link>
         </p>

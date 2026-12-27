@@ -3,9 +3,9 @@ import { Card } from './Card.jsx';
 
 export function LoadingState({ message = 'Loading match centre...' }) {
   return (
-    <Card className="flex flex-col items-center justify-center py-10 text-center">
-      <div className="mb-3 h-8 w-8 animate-spin rounded-full border-2 border-emerald-400 border-t-transparent" />
-      <p className="text-sm text-slate-300">{message}</p>
+    <Card className="flex flex-col items-center justify-center py-14 text-center">
+      <div className="mb-3 h-8 w-8 animate-spin rounded-full border-2 border-forest border-t-transparent" />
+      <p className="text-sm font-medium text-charcoal-muted">{message}</p>
     </Card>
   );
 }
@@ -17,11 +17,11 @@ export function EmptyState({
   onAction,
 }) {
   return (
-    <Card className="flex flex-col items-center justify-center py-10 text-center">
-      <p className="text-base font-semibold text-slate-100">{title}</p>
-      <p className="mt-1 max-w-md text-sm text-slate-400">{description}</p>
+    <Card className="flex flex-col items-center justify-center py-14 text-center">
+      <p className="font-display text-lg font-semibold text-charcoal">{title}</p>
+      <p className="mt-1.5 max-w-md text-sm text-charcoal-muted">{description}</p>
       {actionLabel && onAction ? (
-        <Button variant="secondary" className="mt-4" onClick={onAction}>
+        <Button variant="secondary" className="mt-5" onClick={onAction}>
           {actionLabel}
         </Button>
       ) : null}
@@ -35,11 +35,11 @@ export function ErrorState({
   onRetry,
 }) {
   return (
-    <Card className="border-rose-500/40 bg-rose-950/20 py-8 text-center">
-      <p className="text-base font-semibold text-rose-300">{title}</p>
-      <p className="mt-1 text-sm text-rose-200/80">{message}</p>
+    <Card className="border-rose-200 bg-rose-50/70 py-10 text-center">
+      <p className="font-display text-lg font-semibold text-rose-900">{title}</p>
+      <p className="mt-1.5 text-sm text-rose-700">{message}</p>
       {onRetry ? (
-        <Button variant="secondary" className="mt-4" onClick={onRetry}>
+        <Button variant="secondary" className="mt-5" onClick={onRetry}>
           Retry Connection
         </Button>
       ) : null}

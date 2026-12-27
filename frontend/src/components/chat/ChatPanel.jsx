@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useAuth } from '../../context/AuthContext.jsx';
 import { fetchChatHistory, postChatMessage } from '../../services/api.js';
 import { Badge } from '../ui/Badge.jsx';
 import { Button } from '../ui/Button.jsx';
 import { Card } from '../ui/Card.jsx';
 
 export function ChatPanel({ matchId, token, wsStatus, liveChatEvents }) {
+  const { user } = useAuth();
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -13,7 +15,6 @@ export function ChatPanel({ matchId, token, wsStatus, liveChatEvents }) {
   const [sendError, setSendError] = useState({ type: '', message: '' });
   const listEndRef = useRef(null);
 
-  // Load recent chat history on mount or WebSocket reconnect
   useEffect(() => {
     if (!matchId) return;
     let cancelled = false;
@@ -104,39 +105,54 @@ export function ChatPanel({ matchId, token, wsStatus, liveChatEvents }) {
         : { variant: 'neutral', text: 'Connecting...' };
 
   return (
-    <Card className="flex flex-col space-y-3">
-      <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-        <h3 className="text-base font-semibold text-white">Fan Chat</h3>
+    <Card className="flex flex-col space-y-3.5">
+      <div className="flex items-center justify-between border-b border-sand pb-3">
+        <h3 className="font-display text-base font-semibold text-charcoal">Fan Lounge</h3>
         <Badge variant={connBadge.variant}>{connBadge.text}</Badge>
       </div>
 
       {loading ? (
-        <div className="py-6 text-center text-xs text-slate-400">Loading chat history...</div>
+        <div className="py-8 text-center text-xs text-charcoal-muted">Loading chat history...</div>
       ) : loadError ? (
-        <div className="py-4 text-center text-xs text-rose-400">{loadError}</div>
+        <div role="alert" className="py-4 text-center text-xs text-rose-700">
+          {loadError}
+        </div>
       ) : messages.length === 0 ? (
-        <div className="py-6 text-center text-xs text-slate-400">
+        <div className="rounded-xl border border-dashed border-sand bg-ivory py-8 text-center text-xs text-charcoal-subtle">
           No messages yet. Cheer on your team!
         </div>
       ) : (
-        <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
-          {messages.map((m) => (
-            <div
-              key={m.id}
-              className="rounded-lg border border-slate-800/80 bg-slate-950/60 px-3 py-2 text-xs"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-emerald-400">{m.userName}</span>
-                <span className="text-[11px] text-slate-500">
-                  {new Date(m.createdAt).toLocaleTimeString([], {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
-                </span>
+        <div className="max-h-72 space-y-2.5 overflow-y-auto pr-1">
+          {messages.map((m) => {
+            const isMine = user?.id && m.userId === user.id;
+            return (
+              <div
+                key={m.id}
+                className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}
+              >
+                <div
+                  className={`max-w-[85%] rounded-2xl border px-3.5 py-2 text-xs ${
+                    isMine
+                      ? 'border-sage-soft bg-forest-soft text-charcoal'
+                      : 'border-sand bg-ivory text-charcoal'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-bold text-forest">
+                      {isMine ? `${m.userName} (You)` : m.userName}
+                    </span>
+                    <span className="tabular-nums text-[10px] text-charcoal-subtle">
+                      {new Date(m.createdAt).toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </span>
+                  </div>
+                  <p className="mt-1 break-words leading-relaxed text-charcoal">{m.text}</p>
+                </div>
               </div>
-              <p className="mt-0.5 break-words text-slate-200">{m.text}</p>
-            </div>
-          ))}
+            );
+          })}
           <div ref={listEndRef} />
         </div>
       )}
@@ -144,12 +160,12 @@ export function ChatPanel({ matchId, token, wsStatus, liveChatEvents }) {
       {sendError.message ? (
         <div
           role="alert"
-          className={`rounded-lg border px-3 py-2 text-xs ${
+          className={`rounded-xl border px-3.5 py-2 text-xs font-medium ${
             sendError.type === 'moderation'
-              ? 'border-rose-500/40 bg-rose-950/40 text-rose-300'
+              ? 'border-rose-200 bg-rose-50 text-rose-800'
               : sendError.type === 'ratelimit'
-                ? 'border-amber-500/40 bg-amber-950/40 text-amber-300'
-                : 'border-rose-500/40 bg-rose-950/30 text-rose-300'
+                ? 'border-amber-200 bg-amber-50 text-amber-900'
+                : 'border-rose-200 bg-rose-50 text-rose-800'
           }`}
         >
           {sendError.message}
@@ -157,16 +173,19 @@ export function ChatPanel({ matchId, token, wsStatus, liveChatEvents }) {
       ) : null}
 
       {!token ? (
-        <p className="text-xs text-slate-400">Sign in above to join the live fan chat.</p>
+        <p className="rounded-xl border border-sand bg-ivory px-3.5 py-2.5 text-xs text-charcoal-muted">
+          Sign in to join the live fan conversation.
+        </p>
       ) : (
         <form onSubmit={handleSend} className="flex gap-2">
           <input
             type="text"
             maxLength={500}
+            aria-label="Fan chat message"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Say something about the match..."
-            className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+            placeholder="Share your reaction to the over..."
+            className="flex-1 rounded-xl border border-sand bg-ivory px-3.5 py-2 text-xs text-charcoal placeholder-charcoal-subtle focus:border-forest focus:bg-cream focus:outline-none"
           />
           <Button type="submit" disabled={sending || !text.trim()}>
             {sending ? 'Sending...' : 'Send'}

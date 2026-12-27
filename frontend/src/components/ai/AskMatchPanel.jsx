@@ -101,21 +101,23 @@ export function AskMatchPanel({ matchId }) {
 
   return (
     <Card className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand pb-3">
         <div>
-          <h3 className="text-base font-semibold text-white">Ask the Match (AI)</h3>
-          <p className="text-xs text-slate-400">
+          <h3 className="font-display text-lg font-semibold text-charcoal">
+            Ask the Match Assistant
+          </h3>
+          <p className="text-xs text-charcoal-muted">
             Grounded strictly in live PostgreSQL match records — never invents stats.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           {speechSynthesisSupported ? (
-            <label className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-300">
+            <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-charcoal-muted">
               <input
                 type="checkbox"
                 checked={speakAnswer}
                 onChange={(e) => setSpeakAnswer(e.target.checked)}
-                className="rounded border-slate-700 bg-slate-950"
+                className="rounded border-sand text-forest focus:ring-forest/30"
               />
               Speak Answer
             </label>
@@ -132,7 +134,7 @@ export function AskMatchPanel({ matchId }) {
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask about score, wickets, run rate, last over..."
-          className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+          className="flex-1 rounded-xl border border-sand bg-ivory px-3.5 py-2 text-sm text-charcoal placeholder-charcoal-subtle focus:border-forest focus:bg-cream focus:outline-none"
         />
         {SpeechRecognitionImpl ? (
           <Button
@@ -150,7 +152,7 @@ export function AskMatchPanel({ matchId }) {
       </form>
 
       <div>
-        <p className="mb-2 text-xs font-medium uppercase tracking-wider text-slate-400">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-charcoal-subtle">
           Suggested Questions
         </p>
         <div className="flex flex-wrap gap-2">
@@ -163,7 +165,7 @@ export function AskMatchPanel({ matchId }) {
                 setQuestion(q);
                 submitQuestion(q);
               }}
-              className="rounded-full border border-slate-700 bg-slate-950/70 px-3 py-1 text-xs text-slate-300 transition-colors hover:border-emerald-500/50 hover:text-emerald-300 disabled:opacity-50"
+              className="rounded-full border border-sand bg-ivory px-3 py-1 text-xs font-medium text-charcoal-muted transition-colors hover:border-sage hover:bg-beige hover:text-charcoal focus:outline-none focus:ring-2 focus:ring-forest/30 disabled:opacity-50"
             >
               {q}
             </button>
@@ -172,23 +174,23 @@ export function AskMatchPanel({ matchId }) {
       </div>
 
       {loading ? (
-        <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-4 text-xs text-slate-300">
+        <div className="rounded-xl border border-sand bg-ivory p-4 text-xs font-medium text-charcoal-muted">
           Querying match database and generating grounded answer...
         </div>
       ) : error ? (
         <div
           role="alert"
-          className="rounded-lg border border-rose-500/40 bg-rose-950/30 p-3 text-xs text-rose-300"
+          className="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-medium text-rose-800"
         >
           {error}
         </div>
       ) : answer ? (
-        <div className="space-y-1.5 rounded-lg border border-emerald-500/30 bg-slate-950/70 p-4">
-          <p className="text-xs font-medium text-emerald-400">Q: {lastQuestion}</p>
-          <p className="text-sm text-slate-100">{answer}</p>
+        <div className="space-y-1.5 rounded-2xl border border-sage-soft bg-forest-soft/50 p-4">
+          <p className="text-xs font-bold text-forest">Q: {lastQuestion}</p>
+          <p className="text-sm leading-relaxed text-charcoal">{answer}</p>
         </div>
       ) : (
-        <div className="rounded-lg border border-dashed border-slate-800 p-4 text-center text-xs text-slate-500">
+        <div className="rounded-xl border border-dashed border-sand bg-ivory/60 p-4 text-center text-xs text-charcoal-subtle">
           Ask a question by typing or using Voice Ask above to inspect live match statistics.
         </div>
       )}

@@ -5,9 +5,9 @@ import { Button } from '../ui/Button.jsx';
 import { Card } from '../ui/Card.jsx';
 
 const BUCKETS = [
-  { value: '0-5', label: '0–5 Runs' },
-  { value: '6-10', label: '6–10 Runs' },
-  { value: '11+', label: '11+ Runs' },
+  { value: '0-5', label: '0–5 Runs', hint: 'Quiet over' },
+  { value: '6-10', label: '6–10 Runs', hint: 'Steady pace' },
+  { value: '11+', label: '11+ Runs', hint: 'Big over' },
 ];
 
 export function PredictionsPanel({ match, scoreboard, token, lastSeq }) {
@@ -21,16 +21,12 @@ export function PredictionsPanel({ match, scoreboard, token, lastSeq }) {
   const currentOver = Math.floor(legalBalls / 6);
   const ballsIntoOver = legalBalls % 6;
   const ballsUntilLock = 6 - ballsIntoOver;
-  // Always target the upcoming over so fans can predict before it starts
   const targetOver = legalBalls === 0 ? 0 : currentOver + 1;
   const oversLimit = match?.oversLimit ?? 20;
   const isOverOutOfBounds = targetOver >= oversLimit;
 
   const existingForTarget = useMemo(
-    () =>
-      predictions.find(
-        (p) => p.innings === inningsNumber && p.over === targetOver
-      ),
+    () => predictions.find((p) => p.innings === inningsNumber && p.over === targetOver),
     [predictions, inningsNumber, targetOver]
   );
 
@@ -84,14 +80,16 @@ export function PredictionsPanel({ match, scoreboard, token, lastSeq }) {
 
   return (
     <Card className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand pb-3">
         <div>
-          <h3 className="text-base font-semibold text-white">Next-Over Run Prediction</h3>
-          <p className="text-xs text-slate-400">
+          <h3 className="font-display text-lg font-semibold text-charcoal">
+            Next-Over Run Prediction
+          </h3>
+          <p className="text-xs text-charcoal-muted">
             Exact match: 10 pts • Adjacent bucket: 3 pts • Non-adjacent: 0 pts
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge variant="success">My Points: {totalPoints}</Badge>
           {isOverOutOfBounds ? (
             <Badge variant="danger">Innings Ending</Badge>
@@ -106,13 +104,15 @@ export function PredictionsPanel({ match, scoreboard, token, lastSeq }) {
       </div>
 
       {!token ? (
-        <p className="text-sm text-slate-400">Sign in above to submit over predictions.</p>
+        <p className="rounded-xl border border-sand bg-ivory p-4 text-sm text-charcoal-muted">
+          Sign in to place over-by-over predictions and earn leaderboard points.
+        </p>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm text-slate-300">
-              Predicting:{' '}
-              <strong className="text-white">
+            <span className="text-sm text-charcoal-muted">
+              Target:{' '}
+              <strong className="text-charcoal">
                 Innings {inningsNumber}, Over {targetOver}
               </strong>
             </span>
@@ -124,7 +124,7 @@ export function PredictionsPanel({ match, scoreboard, token, lastSeq }) {
             ) : null}
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-2.5">
             {BUCKETS.map((b) => {
               const isSelected = selectedBucket === b.value;
               return (
@@ -133,13 +133,14 @@ export function PredictionsPanel({ match, scoreboard, token, lastSeq }) {
                   type="button"
                   disabled={Boolean(existingForTarget) || isOverOutOfBounds}
                   onClick={() => setSelectedBucket(b.value)}
-                  className={`rounded-lg border px-3 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                  className={`rounded-xl border px-3 py-3 text-center transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-forest/30 disabled:cursor-not-allowed disabled:opacity-55 ${
                     isSelected
-                      ? 'border-emerald-400 bg-emerald-500/20 text-emerald-300'
-                      : 'border-slate-700 bg-slate-950/60 text-slate-300 hover:border-slate-600'
+                      ? 'border-forest bg-forest-soft text-forest shadow-sm'
+                      : 'border-sand bg-ivory text-charcoal hover:border-sage hover:bg-beige/70'
                   }`}
                 >
-                  {b.label}
+                  <span className="block text-sm font-bold">{b.label}</span>
+                  <span className="mt-0.5 block text-[11px] text-charcoal-subtle">{b.hint}</span>
                 </button>
               );
             })}
@@ -159,8 +160,11 @@ export function PredictionsPanel({ match, scoreboard, token, lastSeq }) {
 
           {feedback.message ? (
             <p
-              className={`text-xs ${
-                feedback.type === 'success' ? 'text-emerald-400' : 'text-rose-400'
+              role="status"
+              className={`rounded-xl border px-3 py-2 text-xs font-medium ${
+                feedback.type === 'success'
+                  ? 'border-sage-soft bg-forest-soft text-forest'
+                  : 'border-rose-200 bg-rose-50 text-rose-800'
               }`}
             >
               {feedback.message}
@@ -169,21 +173,22 @@ export function PredictionsPanel({ match, scoreboard, token, lastSeq }) {
         </div>
       )}
 
-      <div className="border-t border-slate-800 pt-3">
-        <h4 className="mb-2 text-xs font-medium uppercase tracking-wider text-slate-400">
+      <div className="border-t border-sand pt-3.5">
+        <h4 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-charcoal-subtle">
           Prediction History
         </h4>
         {predictions.length === 0 ? (
-          <p className="text-xs text-slate-500">No predictions placed for this match yet.</p>
+          <p className="text-xs text-charcoal-subtle">No predictions placed for this match yet.</p>
         ) : (
           <ul className="space-y-2">
             {predictions.slice(0, 8).map((p) => (
               <li
                 key={p.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/50 px-3 py-2 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sand bg-ivory px-3.5 py-2.5 text-xs"
               >
-                <span className="text-slate-200">
-                  Innings {p.innings}, Over {p.over} — <strong>{p.bucket}</strong>
+                <span className="text-charcoal">
+                  Innings {p.innings}, Over {p.over} —{' '}
+                  <strong className="text-forest">{p.bucket}</strong>
                 </span>
                 <div className="flex items-center gap-2">
                   <Badge
@@ -197,7 +202,9 @@ export function PredictionsPanel({ match, scoreboard, token, lastSeq }) {
                   >
                     {p.status}
                   </Badge>
-                  <span className="font-semibold text-white">+{p.pointsAwarded} pts</span>
+                  <span className="tabular-nums font-bold text-charcoal">
+                    +{p.pointsAwarded} pts
+                  </span>
                 </div>
               </li>
             ))}
