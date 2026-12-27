@@ -35,6 +35,7 @@ const envSchema = z.object({
     .transform((v) => v === 'true'),
   WS_HEARTBEAT_INTERVAL_MS: z.coerce.number().int().min(1000).max(120000).default(30000),
   WS_MAX_CONNECTIONS: z.coerce.number().int().min(10).max(5000).default(500),
+  REDIS_URL: z.string().optional().default(''),
   GEMINI_API_KEY: z.string().optional().default(''),
 });
 

@@ -25,9 +25,12 @@ export function MatchCentrePage({
   scoreboard,
   balls,
   chatEvents = [],
+  inningsSummaries = {},
   wsStatus,
   wsError,
   lastSeq,
+  isStale = false,
+  lastSyncedAt = null,
 }) {
   const { id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -97,6 +100,8 @@ export function MatchCentrePage({
         recentBalls={balls}
         wsStatus={wsStatus}
         lastSeq={lastSeq}
+        isStale={isStale}
+        lastSyncedAt={lastSyncedAt}
       />
 
       <div
@@ -126,7 +131,12 @@ export function MatchCentrePage({
       </div>
 
       {activeTab === 'scorecard' ? (
-        <ScorecardBreakdown match={match} scoreboard={scoreboard} balls={balls} />
+        <ScorecardBreakdown
+          match={match}
+          scoreboard={scoreboard}
+          balls={balls}
+          inningsSummaries={inningsSummaries}
+        />
       ) : activeTab === 'predictions' ? (
         <div className="grid gap-6 lg:grid-cols-2">
           <PredictionsPanel

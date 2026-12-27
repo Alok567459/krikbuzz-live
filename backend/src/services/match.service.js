@@ -281,6 +281,8 @@ export async function recordNextBall(
       ball,
       innings: updatedInnings,
       match: updatedMatch,
+      inningsEnded,
+      cycle: match.cycle ?? 1,
       predictionScoredCount: predictionScoring.scoredCount,
     };
   });

@@ -12,11 +12,26 @@ import { ProfilePage } from './pages/ProfilePage.jsx';
 import { SignupPage } from './pages/SignupPage.jsx';
 import { fetchHealth, fetchMatches } from './services/api.js';
 
+const OFFLINE_CACHE_KEY = 'krikbuzz_offline_cache';
+
+function loadOfflineCache() {
+  try {
+    const raw = localStorage.getItem(OFFLINE_CACHE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 function AppRoutes() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [apiStatus, setApiStatus] = useState('checking');
   const [matches, setMatches] = useState([]);
+  const [isOnline, setIsOnline] = useState(
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+  const [offlineCache, setOfflineCache] = useState(loadOfflineCache);
 
   const loadInitialData = useCallback(async () => {
     setLoading(true);
@@ -31,10 +46,18 @@ function AppRoutes() {
       setApiStatus('ok');
 
       const matchesData = await fetchMatches();
-      setMatches(matchesData?.matches ?? []);
+      const loadedMatches = matchesData?.matches ?? [];
+      setMatches(loadedMatches);
     } catch (err) {
       setApiStatus('error');
-      setError(err instanceof Error ? err.message : 'Failed to reach backend API');
+      const cached = loadOfflineCache();
+      if (cached?.matches?.length) {
+        setMatches(cached.matches);
+        setOfflineCache(cached);
+        setError('');
+      } else {
+        setError(err instanceof Error ? err.message : 'Failed to reach backend API');
+      }
     } finally {
       setLoading(false);
     }
@@ -42,6 +65,24 @@ function AppRoutes() {
 
   useEffect(() => {
     loadInitialData();
+  }, [loadInitialData]);
+
+  // Listen to browser online/offline transitions and resync when connectivity returns
+  useEffect(() => {
+    function handleOnline() {
+      setIsOnline(true);
+      loadInitialData();
+    }
+    function handleOffline() {
+      setIsOnline(false);
+    }
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
   }, [loadInitialData]);
 
   const activeMatch = useMemo(
@@ -60,11 +101,34 @@ function AppRoutes() {
   const {
     balls,
     chatEvents,
+    inningsSummaries,
     scoreboard,
     status: wsStatus,
     error: wsError,
     lastSeq,
   } = useMatchSocket(activeMatch?.id, { initialSeq: 0, initialScoreboard });
+
+  // Persist last synchronized scorecard & match snapshot for offline PWA viewing
+  useEffect(() => {
+    if (!activeMatch || apiStatus !== 'ok') return;
+    const snapshot = {
+      matches,
+      scoreboard: scoreboard ?? initialScoreboard,
+      lastSeq,
+      syncedAt: new Date().toISOString(),
+    };
+    setOfflineCache(snapshot);
+    try {
+      localStorage.setItem(OFFLINE_CACHE_KEY, JSON.stringify(snapshot));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [matches, activeMatch, scoreboard, initialScoreboard, lastSeq, apiStatus]);
+
+  const isStale = !isOnline || apiStatus === 'error';
+  const effectiveScoreboard =
+    scoreboard ?? (isStale ? offlineCache?.scoreboard : initialScoreboard);
+  const effectiveLastSeq = lastSeq || (isStale ? offlineCache?.lastSeq ?? 0 : 0);
 
   return (
     <Layout apiStatus={apiStatus}>
@@ -78,10 +142,12 @@ function AppRoutes() {
               onRetry={loadInitialData}
               matches={matches}
               activeMatch={activeMatch}
-              scoreboard={scoreboard}
+              scoreboard={effectiveScoreboard}
               balls={balls}
               wsStatus={wsStatus}
-              lastSeq={lastSeq}
+              lastSeq={effectiveLastSeq}
+              isStale={isStale}
+              lastSyncedAt={offlineCache?.syncedAt}
             />
           }
         />
@@ -93,12 +159,15 @@ function AppRoutes() {
               error={error}
               onRetry={loadInitialData}
               matches={matches}
-              scoreboard={scoreboard}
+              scoreboard={effectiveScoreboard}
               balls={balls}
               chatEvents={chatEvents}
+              inningsSummaries={inningsSummaries}
               wsStatus={wsStatus}
               wsError={wsError}
-              lastSeq={lastSeq}
+              lastSeq={effectiveLastSeq}
+              isStale={isStale}
+              lastSyncedAt={offlineCache?.syncedAt}
             />
           }
         />

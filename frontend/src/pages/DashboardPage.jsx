@@ -16,6 +16,8 @@ export function DashboardPage({
   balls,
   wsStatus,
   lastSeq,
+  isStale = false,
+  lastSyncedAt = null,
 }) {
   const { isAuthenticated, user } = useAuth();
 
@@ -76,6 +78,8 @@ export function DashboardPage({
         recentBalls={balls}
         wsStatus={wsStatus}
         lastSeq={lastSeq}
+        isStale={isStale}
+        lastSyncedAt={lastSyncedAt}
       />
 
       <div className="grid gap-4 md:grid-cols-2">

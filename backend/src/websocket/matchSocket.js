@@ -204,6 +204,21 @@ export function attachMatchWebSocketServer(
     }
   }
 
+  /**
+   * Broadcasts a completed innings AI summary to all clients in `matchId`.
+   */
+  function broadcastInningsSummary(summaryEvent) {
+    const room = rooms.get(summaryEvent.matchId);
+    if (!room || room.size === 0) return;
+
+    const serialized = JSON.stringify(summaryEvent);
+    for (const clientState of room) {
+      if (clientState.ws.readyState === WebSocket.OPEN) {
+        clientState.ws.send(serialized);
+      }
+    }
+  }
+
   async function handleUpgrade(req, socket, head) {
     let url;
     try {
@@ -431,6 +446,7 @@ export function attachMatchWebSocketServer(
     broadcastBall,
     broadcastChat,
     broadcastCommentary,
+    broadcastInningsSummary,
     close,
     getStats: () => ({
       totalConnections,

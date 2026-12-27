@@ -1,3 +1,9 @@
+import { useState } from 'react';
+import {
+  getNotificationPermission,
+  isNotificationSupported,
+  requestWicketNotificationPermission,
+} from '../../utils/notifications.js';
 import { Badge } from '../ui/Badge.jsx';
 import { Card } from '../ui/Card.jsx';
 
@@ -12,9 +18,25 @@ function formatDeliveryPill(ball) {
   return { text: String(ball.runsScored ?? 0), cls: 'bg-slate-800 text-slate-200 border-slate-700' };
 }
 
-export function LiveScoreboard({ match, scoreboard, recentBalls, wsStatus, lastSeq }) {
-  const statusBadge =
-    wsStatus === 'connected'
+export function LiveScoreboard({
+  match,
+  scoreboard,
+  recentBalls,
+  wsStatus,
+  lastSeq,
+  isStale = false,
+  lastSyncedAt = null,
+}) {
+  const [notifPermission, setNotifPermission] = useState(getNotificationPermission);
+
+  async function handleEnableAlerts() {
+    const result = await requestWicketNotificationPermission();
+    setNotifPermission(result);
+  }
+
+  const statusBadge = isStale
+    ? { variant: 'warning', text: 'Offline (Stale)' }
+    : wsStatus === 'connected'
       ? { variant: 'success', text: 'Live WS' }
       : wsStatus === 'reconnecting'
         ? { variant: 'warning', text: 'Reconnecting...' }
@@ -33,6 +55,18 @@ export function LiveScoreboard({ match, scoreboard, recentBalls, wsStatus, lastS
 
   return (
     <Card className="space-y-4">
+      {isStale ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-lg border border-amber-500/40 bg-amber-950/40 px-3 py-2 text-xs text-amber-200"
+        >
+          Offline mode — showing last synchronized scoreboard (stale data
+          {lastSyncedAt ? `, synced at ${new Date(lastSyncedAt).toLocaleTimeString()}` : ''}).
+          Will automatically resynchronize when connectivity returns.
+        </div>
+      ) : null}
+
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-emerald-400">
@@ -42,10 +76,26 @@ export function LiveScoreboard({ match, scoreboard, recentBalls, wsStatus, lastS
             {match?.title ?? `${activeScore.battingTeam} vs ${activeScore.bowlingTeam}`}
           </h2>
         </div>
-        <Badge variant={statusBadge.variant}>
-          <span className="h-1.5 w-1.5 rounded-full bg-current" />
-          {statusBadge.text}
-        </Badge>
+        <div className="flex flex-wrap items-center gap-2">
+          {isNotificationSupported() ? (
+            <button
+              type="button"
+              onClick={handleEnableAlerts}
+              disabled={notifPermission === 'granted'}
+              className="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-medium text-slate-200 hover:border-emerald-500/50 disabled:opacity-60"
+            >
+              {notifPermission === 'granted'
+                ? 'Wicket Alerts On'
+                : notifPermission === 'denied'
+                  ? 'Alerts Blocked'
+                  : 'Enable Wicket Alerts'}
+            </button>
+          ) : null}
+          <Badge variant={statusBadge.variant}>
+            <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />
+            {statusBadge.text}
+          </Badge>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -60,7 +110,10 @@ export function LiveScoreboard({ match, scoreboard, recentBalls, wsStatus, lastS
           </div>
           <p className="mt-1.5 text-xs text-slate-300">
             Overs: <span className="font-semibold text-white">{activeScore.overs}</span> • Run
-            Rate: <span className="font-semibold text-white">{activeScore.runRate.toFixed(2)}</span>{' '}
+            Rate:{' '}
+            <span className="font-semibold text-white">
+              {Number(activeScore.runRate ?? 0).toFixed(2)}
+            </span>{' '}
             • Extras: <span className="font-semibold text-white">{activeScore.extras}</span>
           </p>
         </div>

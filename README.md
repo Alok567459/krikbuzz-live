@@ -1,6 +1,6 @@
 # Krikbuzz Live – A Real-Time Cricket Match Centre with AI
 
-> **Current Phase**: Phase 10 – Production Deployment & Documentation Ready (47/47 backend tests passing)
+> **Current Phase**: Phase 11 – Scaling & Bonus Features Completed (50/50 backend tests passing)
 
 ## 1. Project Overview
 
@@ -13,7 +13,9 @@
 - **Real-Time WebSockets (`ws`)**: `/ws?matchId=<id>&since=<seq>` with origin/JWT validation, heartbeat cleanup, and race-free `subscribe-first → buffer → replay → drain-buffer` reconnection.
 - **Predictions & Leaderboard**: Over-run buckets (`0-5`, `6-10`, `11+`), atomic over-start locking, over-completion settlement (`10` / `3` / `0` pts), and live leaderboard.
 - **Real-Time Fan Chat & AI Moderation**: `POST /api/matches/:id/chat` with atomic `5 msgs / 10s` per-user rate limit, local + Gemini moderation (`422`), and WebSocket chat broadcasting.
-- **AI Commentary & Ask the Match**: Non-blocking async ball commentary (`{ type: "commentary" }`), grounded `POST /api/matches/:id/ask`, and prompt-injection/anti-hallucination guardrails.
+- **AI Commentary, Innings Summary & Ask the Match**: Non-blocking async ball commentary (`{ type: "commentary" }`), grounded 3-highlight AI innings summaries (`{ type: "innings_summary" }`), grounded `POST /api/matches/:id/ask` with Voice Ask (`SpeechRecognition`), and prompt-injection/anti-hallucination guardrails.
+- **PWA, Offline Scorecard & Wicket Alerts**: Web app manifest + service worker (`sw.js`), offline last-synced scorecard with explicit stale indicator & auto-resync, and browser wicket push notifications.
+- **Redis Pub/Sub Scaling**: Optional multi-instance event bus (`REDIS_URL` + `ioredis`) with deduplication, sequence ordering, and disconnect fallback.
 - **Complete SPA Frontend**: React 18 + Vite + Tailwind CSS + `react-router-dom` with Dashboard (`/`), Match Centre (`/matches/:id`), Scorecard Breakdown, Auth pages (`/login`, `/signup`), Protected Profile (`/profile`), and Admin Simulator (`/admin`).
 
 ## 3. Technology Stack

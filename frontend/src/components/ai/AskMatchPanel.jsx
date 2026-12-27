@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { askMatchQuestion } from '../../services/api.js';
 import { Badge } from '../ui/Badge.jsx';
 import { Button } from '../ui/Button.jsx';
@@ -20,6 +20,16 @@ export function AskMatchPanel({ matchId }) {
   const [answer, setAnswer] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [isListening, setIsListening] = useState(false);
+  const [speakAnswer, setSpeakAnswer] = useState(false);
+
+  const recognitionRef = useRef(null);
+  const SpeechRecognitionImpl =
+    typeof window !== 'undefined'
+      ? window.SpeechRecognition || window.webkitSpeechRecognition
+      : null;
+  const speechSynthesisSupported =
+    typeof window !== 'undefined' && 'speechSynthesis' in window;
 
   async function submitQuestion(qText) {
     const trimmed = qText.trim();
@@ -31,7 +41,14 @@ export function AskMatchPanel({ matchId }) {
 
     try {
       const data = await askMatchQuestion(matchId, trimmed);
-      setAnswer(data.answer ?? '');
+      const reply = data.answer ?? '';
+      setAnswer(reply);
+
+      if (speakAnswer && speechSynthesisSupported && reply) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(reply);
+        window.speechSynthesis.speak(utterance);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to get match answer');
       setAnswer('');
@@ -45,6 +62,43 @@ export function AskMatchPanel({ matchId }) {
     submitQuestion(question);
   }
 
+  function handleVoiceInput() {
+    if (!SpeechRecognitionImpl) return;
+
+    if (isListening && recognitionRef.current) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+      return;
+    }
+
+    const recognition = new SpeechRecognitionImpl();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript?.trim() || '';
+      if (transcript) {
+        setQuestion(transcript);
+        submitQuestion(transcript);
+      }
+    };
+
+    recognition.onerror = () => {
+      setError('Voice recognition failed or microphone permission denied.');
+      setIsListening(false);
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+    };
+
+    recognitionRef.current = recognition;
+    setError('');
+    setIsListening(true);
+    recognition.start();
+  }
+
   return (
     <Card className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
@@ -54,18 +108,42 @@ export function AskMatchPanel({ matchId }) {
             Grounded strictly in live PostgreSQL match records — never invents stats.
           </p>
         </div>
-        <Badge variant="success">Grounded AI</Badge>
+        <div className="flex items-center gap-2">
+          {speechSynthesisSupported ? (
+            <label className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-300">
+              <input
+                type="checkbox"
+                checked={speakAnswer}
+                onChange={(e) => setSpeakAnswer(e.target.checked)}
+                className="rounded border-slate-700 bg-slate-950"
+              />
+              Speak Answer
+            </label>
+          ) : null}
+          <Badge variant="success">Grounded AI</Badge>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-2 sm:flex-row">
         <input
           type="text"
           maxLength={300}
+          aria-label="Ask a cricket question"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask about score, wickets, run rate, last over..."
           className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
         />
+        {SpeechRecognitionImpl ? (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={handleVoiceInput}
+            aria-label={isListening ? 'Stop voice input' : 'Ask using voice'}
+          >
+            {isListening ? 'Listening...' : 'Voice Ask'}
+          </Button>
+        ) : null}
         <Button type="submit" disabled={loading || !question.trim()}>
           {loading ? 'Analyzing...' : 'Ask AI'}
         </Button>
@@ -111,7 +189,7 @@ export function AskMatchPanel({ matchId }) {
         </div>
       ) : (
         <div className="rounded-lg border border-dashed border-slate-800 p-4 text-center text-xs text-slate-500">
-          Ask a question or pick a suggestion above to inspect live match statistics.
+          Ask a question by typing or using Voice Ask above to inspect live match statistics.
         </div>
       )}
     </Card>

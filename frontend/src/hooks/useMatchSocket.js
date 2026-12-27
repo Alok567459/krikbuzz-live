@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { notifyWicket } from '../utils/notifications.js';
 
 const WS_BASE_URL = import.meta.env.VITE_WS_URL || 'ws://localhost:4000';
 const MAX_RECONNECT_DELAY_MS = 10000;
@@ -64,6 +65,7 @@ export function useMatchSocket(
 ) {
   const [balls, setBalls] = useState([]);
   const [chatEvents, setChatEvents] = useState([]);
+  const [inningsSummaries, setInningsSummaries] = useState({});
   const [scoreboard, setScoreboard] = useState(initialScoreboard);
   const [status, setStatus] = useState(matchId ? 'connecting' : 'disconnected');
   const [error, setError] = useState('');
@@ -103,6 +105,10 @@ export function useMatchSocket(
       });
 
       setScoreboard((prev) => applyBallToScoreboard(prev, event));
+
+      if (event.isWicket) {
+        notifyWicket(event);
+      }
     },
     [maxBalls]
   );
@@ -162,6 +168,11 @@ export function useMatchSocket(
                   : b
               )
             );
+          } else if (data?.type === 'innings_summary' && data?.summary) {
+            setInningsSummaries((prev) => ({
+              ...prev,
+              [data.inningsNumber]: data.summary,
+            }));
           } else if (data?.type === 'chat' && data?.id) {
             if (!seenChatIdsRef.current.has(data.id)) {
               seenChatIdsRef.current.add(data.id);
@@ -211,6 +222,7 @@ export function useMatchSocket(
   return {
     balls,
     chatEvents,
+    inningsSummaries,
     scoreboard,
     status,
     error,

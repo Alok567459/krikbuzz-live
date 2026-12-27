@@ -1,15 +1,15 @@
 # PROJECT_CONTEXT.md — Krikbuzz Live
 
 > **Purpose**: Concise, always-current snapshot of **Krikbuzz Live – A Real-Time Cricket Match Centre with AI** for future AI sessions and contributors.
-> **Last Updated**: 2026-12-24 (Phase 10 Production Readiness & Docs Completed)
+> **Last Updated**: 2026-12-27 (Phase 11 Scaling & Bonus Features Completed)
 
 ---
 
 ## 1. Current Implementation Status
 
 - **Completed Phases**:
-  - **Phase 0–9**: Full backend + PostgreSQL + native `ws` + predictions + moderated chat + grounded AI + complete SPA frontend + Phase 9 audit (`47/47` tests, `max 9ms` for 50 WS clients, `docs/FINAL_TEST_REPORT.md`).
-  - **Phase 10**: Production readiness (`RUN_SIMULATOR`, `TRUST_PROXY`, `prisma:deploy`), deployment manifests (`render.yaml`, `backend/Dockerfile`, `frontend/vercel.json`), `docs/WALKTHROUGH.md`, `docs/DEPLOYMENT.md`, and comprehensive `README.md`.
+  - **Phase 0–10**: Full-stack Krikbuzz Live (Auth/RBAC, Cricket Engine + Demo Simulator, Native `ws` + Replay, Over Predictions & Leaderboard, Moderated Fan Chat, Grounded AI Commentary & Ask the Match, Complete SPA Frontend, Phase 9 Audit, and Phase 10 Deployment Manifests & Walkthrough).
+  - **Phase 11**: G1 Redis Pub/Sub multi-instance scaling (`ioredis` + `redisPubSub.js`), G2 AI Innings Summary (3 highlights stored in `Innings.summary` + live WS event), Bonus A Wicket Push Notifications, Bonus B PWA (`manifest.webmanifest`, `sw.js`, offline stale scorecard + auto-resync), and Bonus C Voice Ask the Match (`50/50` backend tests passing).
 - **Pending User Action**: Deploy to Render/Railway/Vercel using `render.yaml` and verify live production URLs.
 
 ---

@@ -102,7 +102,12 @@
 - [x] Server restart persistence verified across two `server.js` processes (`phase9Audit.test.js`)
 - [x] Unused frontend components removed (`AuthBar.jsx`, `ScoreboardPlaceholder.jsx`) and `docs/FINAL_TEST_REPORT.md` created
 
-## Phase 10 — Production Deployment & Documentation
+## Phase 11 — Scaling & Bonus Features (G1, G2, Bonus A–C)
+- [x] **G1 — Redis Pub/Sub Scaling** (`backend/src/pubsub/redisPubSub.js` + `ioredis`): cross-instance Pub/Sub for `ball`, `commentary`, `chat`, and `innings_summary`, deduplication, sequence ordering, disconnect fallback & reconnect, tested across 2 backend instances (`tests/phase11ScalingAndBonus.test.js`)
+- [x] **G2 — AI Innings Summary** (`Innings.summary` migration `20261227000000_innings_summary`, `generateInningsSummary`, `createAsyncInningsSummaryHandler`, `ScorecardBreakdown.jsx`): grounded summary with exactly 3 highlights stored in PostgreSQL and broadcast live
+- [x] **Bonus A — Wicket Notifications** (`frontend/src/utils/notifications.js`, `LiveScoreboard.jsx`, `useMatchSocket.js`): browser `Notification.requestPermission()` toggle + live wicket push alerts
+- [x] **Bonus B — PWA & Offline Scorecard** (`manifest.webmanifest`, `sw.js`, `App.jsx`, `LiveScoreboard.jsx`): app shell caching, `localStorage` last-synced scorecard, explicit stale offline banner, and auto-resync on `online`
+- [x] **Bonus C — Voice Ask the Match** (`AskMatchPanel.jsx`): browser `SpeechRecognition` voice input + optional `speechSynthesis` spoken answer, preserving all backend grounding & guardrails
 - [x] Production environment flags (`RUN_SIMULATOR`, `TRUST_PROXY`, `prisma:deploy` script)
 - [x] Deployment manifests (`render.yaml`, `backend/Dockerfile`, `frontend/vercel.json`)
 - [x] `docs/WALKTHROUGH.md` covering architecture, auth/RBAC, simulator, WS fan-out, replay, predictions, AI grounding/moderation, and scaling limitations

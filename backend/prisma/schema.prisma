@@ -87,6 +87,7 @@ model Innings {
   overs         String   @default("0.0")
   runRate       Float    @default(0)
   isCompleted   Boolean  @default(false)
+  summary       Json?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
   match         Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)

@@ -4,6 +4,25 @@ Chronological record of every development phase, architectural decision, change,
 
 ---
 
+## 2026-12-27 — Phase 11: Scaling & Bonus Features (G1, G2, Bonus A–C)
+
+### Phase & Goal
+- Implement G1 Redis Pub/Sub multi-instance scaling, G2 AI innings summary (3 highlights), Bonus A wicket notifications, Bonus B PWA + offline stale scorecard, and Bonus C Voice Ask the Match.
+
+### Changes Made
+- **G1 (Redis Pub/Sub)**: Added `ioredis` (`backend/package.json`), `REDIS_URL` (`src/config/env.js`, `.env.example`), and `src/pubsub/redisPubSub.js` (`createEventBus` with dedupe, sequence ordering, disconnect local fallback, and reconnect). Wired `server.js`.
+- **G2 (AI Innings Summary)**: Added `Innings.summary` (`prisma/schema.prisma`, migration `20261227000000_innings_summary`), `generateInningsSummary` & `createAsyncInningsSummaryHandler` (`src/services/ai.service.js`), `broadcastInningsSummary` (`src/websocket/matchSocket.js`), and UI display in `ScorecardBreakdown.jsx`.
+- **Bonus A (Wicket Alerts)**: Added `frontend/src/utils/notifications.js`, permission button in `LiveScoreboard.jsx`, and `notifyWicket` hook trigger in `useMatchSocket.js`.
+- **Bonus B (PWA & Offline)**: Added `frontend/public/manifest.webmanifest`, `icon.svg`, `sw.js`, SW registration in `main.jsx`, offline cache + `online`/`offline` resync in `App.jsx`, and stale banner in `LiveScoreboard.jsx`.
+- **Bonus C (Voice Ask)**: Added `SpeechRecognition` voice input and optional `speechSynthesis` output in `AskMatchPanel.jsx`.
+- **Tests**: Added `backend/tests/phase11ScalingAndBonus.test.js` (3 tests).
+
+### Tests Performed
+- `cd backend && npm test` — **50/50 passed** across 11 files.
+- `cd frontend && npm run build` — Passed (`62 modules transformed`).
+
+---
+
 ## 2026-12-24 — Phase 10: Production Deployment & Documentation
 
 ### Phase & Goal

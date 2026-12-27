@@ -360,3 +360,147 @@ export function createAsyncBallCommentaryHandler({
     }
   };
 }
+
+function buildDeterministicInningsSummary(stats) {
+  const headline = `${stats.battingTeam} finished Innings ${stats.inningsNumber} at ${stats.totalRuns}/${stats.totalWickets} in ${stats.overs} overs.`;
+  const highlights = [
+    `Scored ${stats.totalRuns} runs at a run rate of ${Number(stats.runRate ?? 0).toFixed(2)} runs per over.`,
+    `Hit ${stats.fours ?? 0} four(s) and ${stats.sixes ?? 0} six(es) with ${stats.extras ?? 0} extra(s) conceded.`,
+    `${stats.bowlingTeam} claimed ${stats.totalWickets} wicket(s) across ${stats.overs} overs.`,
+  ];
+  return { headline, highlights };
+}
+
+/**
+ * Generates a grounded AI innings summary with exactly 3 highlights
+ * using only verified PostgreSQL innings statistics.
+ */
+export async function generateInningsSummary(
+  stats,
+  { apiKey = process.env.GEMINI_API_KEY ?? '', fetchImpl = fetch } = {}
+) {
+  if (!apiKey) {
+    return buildDeterministicInningsSummary(stats);
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
+
+  try {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(
+      apiKey
+    )}`;
+
+    const prompt = [
+      'You are a cricket analyst summarizing a completed innings.',
+      'Use ONLY the verified JSON INNINGS_STATS below. Do NOT invent player names or external events.',
+      'Respond with ONLY valid JSON: {"headline": "short 1-sentence summary", "highlights": ["highlight 1", "highlight 2", "highlight 3"]}',
+      'The highlights array MUST contain EXACTLY 3 concise strings.',
+      '',
+      'INNINGS_STATS:',
+      JSON.stringify(stats),
+    ].join('\n');
+
+    const response = await fetchImpl(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.2, maxOutputTokens: 220 },
+      }),
+    });
+
+    if (!response.ok) {
+      return buildDeterministicInningsSummary(stats);
+    }
+
+    const data = await response.json();
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      return buildDeterministicInningsSummary(stats);
+    }
+
+    const parsed = JSON.parse(jsonMatch[0]);
+    const validHighlights = Array.isArray(parsed.highlights)
+      ? parsed.highlights.filter((h) => typeof h === 'string' && h.trim()).slice(0, 3)
+      : [];
+
+    if (typeof parsed.headline !== 'string' || !parsed.headline.trim() || validHighlights.length !== 3) {
+      return buildDeterministicInningsSummary(stats);
+    }
+
+    return {
+      headline: parsed.headline.trim().slice(0, 240),
+      highlights: validHighlights.map((h) => h.trim().slice(0, 200)),
+    };
+  } catch {
+    return buildDeterministicInningsSummary(stats);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Asynchronously generates, persists, and broadcasts an innings summary
+ * when an innings completes. Never blocks live scoring.
+ */
+export function createAsyncInningsSummaryHandler({
+  db = prisma,
+  generator = generateInningsSummary,
+  onSummaryReady = null,
+} = {}) {
+  return async function handleInningsSummary({ match, innings, cycle = 1 }) {
+    try {
+      if (!innings?.isCompleted) return null;
+
+      const inningsBalls = await db.ball.findMany({
+        where: {
+          matchId: match.id,
+          inningsNumber: innings.inningsNumber,
+          sequenceNumber: { gt: match.currentCycleStartSeq ?? 0 },
+        },
+        select: { runsScored: true, extraRuns: true, extraType: true, isWicket: true, isLegalDelivery: true },
+      });
+
+      const computed = calculateInningsScore(inningsBalls);
+      const stats = {
+        matchId: match.id,
+        inningsNumber: innings.inningsNumber,
+        battingTeam: innings.battingTeam,
+        bowlingTeam: innings.bowlingTeam,
+        totalRuns: innings.totalRuns,
+        totalWickets: innings.totalWickets,
+        overs: innings.overs,
+        runRate: innings.runRate,
+        extras: innings.extras,
+        fours: computed.fours,
+        sixes: computed.sixes,
+      };
+
+      const summary = await generator(stats);
+
+      await db.innings.update({
+        where: { id: innings.id },
+        data: { summary },
+      });
+
+      const event = {
+        type: 'innings_summary',
+        matchId: match.id,
+        inningsNumber: innings.inningsNumber,
+        cycle,
+        summary,
+      };
+
+      if (typeof onSummaryReady === 'function') {
+        onSummaryReady(event);
+      }
+
+      return event;
+    } catch {
+      return null;
+    }
+  };
+}

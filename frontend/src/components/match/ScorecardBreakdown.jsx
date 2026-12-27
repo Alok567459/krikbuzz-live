@@ -2,9 +2,9 @@ import { Badge } from '../ui/Badge.jsx';
 import { Card } from '../ui/Card.jsx';
 
 /**
- * Displays real innings totals and over-by-over summary computed from persisted balls.
+ * Displays real innings totals, AI innings summaries (3 highlights), and over-by-over summary.
  */
-export function ScorecardBreakdown({ match, scoreboard, balls }) {
+export function ScorecardBreakdown({ match, scoreboard, balls, inningsSummaries = {} }) {
   const inningsList = match?.innings ?? [];
 
   const overSummaries = [];
@@ -45,12 +45,15 @@ export function ScorecardBreakdown({ match, scoreboard, balls }) {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {inningsList.map((inn) => {
-              const isCurrent = inn.inningsNumber === (scoreboard?.inningsNumber ?? match?.currentInnings);
+              const isCurrent =
+                inn.inningsNumber === (scoreboard?.inningsNumber ?? match?.currentInnings);
               const display = isCurrent && scoreboard ? scoreboard : inn;
+              const aiSummary = inningsSummaries[inn.inningsNumber] ?? inn.summary ?? null;
+
               return (
                 <div
                   key={inn.inningsNumber}
-                  className={`rounded-lg border p-4 ${
+                  className={`space-y-3 rounded-lg border p-4 ${
                     isCurrent
                       ? 'border-emerald-500/40 bg-slate-950/80'
                       : 'border-slate-800 bg-slate-950/50'
@@ -64,13 +67,27 @@ export function ScorecardBreakdown({ match, scoreboard, balls }) {
                       {isCurrent ? 'Active' : inn.isCompleted ? 'Completed' : 'Waiting'}
                     </Badge>
                   </div>
-                  <p className="mt-2 text-2xl font-bold text-white">
+                  <p className="text-2xl font-bold text-white">
                     {display.totalRuns} / {display.totalWickets}
                   </p>
-                  <p className="mt-1 text-xs text-slate-300">
+                  <p className="text-xs text-slate-300">
                     Overs: {display.overs} • Run Rate: {Number(display.runRate ?? 0).toFixed(2)} •
                     Extras: {display.extras}
                   </p>
+
+                  {aiSummary ? (
+                    <div className="rounded-lg border border-emerald-500/25 bg-slate-900/70 p-3 text-xs">
+                      <p className="font-semibold text-emerald-300">AI Innings Summary</p>
+                      <p className="mt-1 text-slate-200">{aiSummary.headline}</p>
+                      {Array.isArray(aiSummary.highlights) ? (
+                        <ul className="mt-2 list-disc space-y-1 pl-4 text-slate-300">
+                          {aiSummary.highlights.slice(0, 3).map((h, i) => (
+                            <li key={i}>{h}</li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </div>
+                  ) : null}
                 </div>
               );
             })}

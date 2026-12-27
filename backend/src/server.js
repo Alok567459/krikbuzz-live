@@ -2,37 +2,69 @@ import http from 'node:http';
 import { createApp } from './app.js';
 import { loadEnv } from './config/env.js';
 import { prisma } from './db/prisma.js';
-import { createAsyncBallCommentaryHandler } from './services/ai.service.js';
+import { createEventBus } from './pubsub/redisPubSub.js';
+import {
+  createAsyncBallCommentaryHandler,
+  createAsyncInningsSummaryHandler,
+} from './services/ai.service.js';
 import { createChatService } from './services/chat.service.js';
 import { recordNextBall } from './services/match.service.js';
 import { startDemoSimulator, stopDemoSimulator } from './simulator/demoSimulator.js';
-import { attachMatchWebSocketServer, formatBallEvent } from './websocket/matchSocket.js';
+import {
+  attachMatchWebSocketServer,
+  formatBallEvent,
+  formatChatEvent,
+} from './websocket/matchSocket.js';
 
 const env = loadEnv();
 
 let wsServer = null;
 
-const handleBallCommentary = createAsyncBallCommentaryHandler({
-  db: prisma,
-  onCommentaryReady: (commentaryEvent) => {
-    if (wsServer) {
-      wsServer.broadcastCommentary(commentaryEvent);
+const eventBus = createEventBus({
+  redisUrl: env.REDIS_URL,
+  onEvent: (event) => {
+    if (!wsServer) return;
+    if (event.type === 'ball') {
+      wsServer.broadcastBall(event);
+    } else if (event.type === 'chat') {
+      wsServer.broadcastChat(event);
+    } else if (event.type === 'commentary') {
+      wsServer.broadcastCommentary(event);
+    } else if (event.type === 'innings_summary') {
+      wsServer.broadcastInningsSummary(event);
     }
   },
 });
 
+const handleBallCommentary = createAsyncBallCommentaryHandler({
+  db: prisma,
+  onCommentaryReady: (commentaryEvent) => {
+    void eventBus.publish(commentaryEvent);
+  },
+});
+
+const handleInningsSummary = createAsyncInningsSummaryHandler({
+  db: prisma,
+  onSummaryReady: (summaryEvent) => {
+    void eventBus.publish(summaryEvent);
+  },
+});
+
 const onBallCommitted = (result) => {
-  if (wsServer) {
-    wsServer.broadcastBall(formatBallEvent(result));
-  }
-  // Fire-and-forget async AI commentary: never blocks live scoring or WS delivery
+  void eventBus.publish(formatBallEvent(result));
+  // Fire-and-forget async AI commentary & innings summary: never blocks live scoring
   void handleBallCommentary(result.ball);
+  if (result.inningsEnded) {
+    void handleInningsSummary({
+      match: result.match,
+      innings: result.innings,
+      cycle: result.cycle,
+    });
+  }
 };
 
 const onChatCommitted = (chatDto) => {
-  if (wsServer) {
-    wsServer.broadcastChat(chatDto);
-  }
+  void eventBus.publish(formatChatEvent(chatDto));
 };
 
 const chatService = createChatService({
@@ -62,7 +94,11 @@ wsServer = attachMatchWebSocketServer(server, {
 });
 
 server.listen(env.PORT, async () => {
-  console.log(`Krikbuzz Live backend listening on port ${env.PORT} (${env.NODE_ENV})`);
+  console.log(
+    `Krikbuzz Live backend listening on port ${env.PORT} (${env.NODE_ENV})${
+      eventBus.isRedisEnabled() ? ' [Redis Pub/Sub enabled]' : ''
+    }`
+  );
   if (!env.RUN_SIMULATOR) {
     console.log('Demo ball simulator disabled via RUN_SIMULATOR=false');
     return;
@@ -87,6 +123,7 @@ function shutdown(signal) {
     wsServer.close();
   }
   server.close(async () => {
+    await eventBus.close();
     await prisma.$disconnect();
     process.exit(0);
   });
